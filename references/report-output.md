@@ -2,13 +2,15 @@
 
 本文件规定 `building-report` skill 产出的报告结构、质量底线与渲染工作流。所有产物遵循 `AGENTS.md` 的统一 JSON 骨架与本 skill 的领域裁剪。
 
-## 默认展示模式
+## 默认展示模式与高价值交付物
 
-- HTML：可分享 / 可交付的可视化报告；独立本地文件，内嵌 CSS，无调试 / 内部段落。
-- Markdown：知识库 / wiki / PRD / 后续手工编辑。
-- JSON：系统集成或二次处理。
+`compose_report.py` 在产出向后兼容的 JSON + HTML + Markdown 报告同时，默认在同输出目录同步产出面向 **企业办公场所查询与写字楼扫楼** 的专属交付套件（可用 `--no-deliverables` 关闭）：
 
-`compose_report.py` 通过 `--report-output <path>` 同时产出 HTML + Markdown；`--output <path>` 产出 JSON。`render_report.py` 可基于已有 JSON 重渲染。
+- **`办公网点与扫楼作战大屏_<对象>.html`**：全屏离线 GIS/HUD 作战大屏（内嵌中国 GeoJSON 省市地理分布 SVG + 目标楼宇电子围栏多边形 SVG + ECharts SSR 静态 SVG 图表，零外部 CDN），支持按楼宇、入驻分类（严格区分 `实际办公入驻` vs `工商注册挂靠`）、行业/地址关键词实时筛选，支持导出扫楼 `.csv` 与晴空/夜战双皮肤切换。
+- **`客户走访与写字楼扫楼名录_<对象>.xlsx`**：4-Sheet 拜访台账（`总览与空间分布`、`企业办公网点与异地搬迁`、`写字楼扫楼企业名录`、`楼宇年鉴与电子围栏口径`），内含 Excel 动态公式与 `拜访状态`（待拜访 / 已联系 / 预约拜访 / 已拜访 / 暂不跟进）下拉校验。
+- **`report.json` / `report.html` / `report.md`**：统一研究报告骨架（向后兼容历史口径与审校流程）。
+
+`review_report.py --review` 在完成来源绑定 AI 审校并输出 `final/` 终稿时，自动联动重建上述大屏 HTML 与扫楼 Excel 并更新 `deliverables` 字段。
 
 ## 报告结构（7 章）
 

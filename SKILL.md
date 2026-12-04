@@ -1,25 +1,41 @@
 ---
 name: building-report
-description: Use for generating a professional building / office-address big-data report (楼宇大数据报告) from the HandaaS building MCP — covering 企业办公地址详情、办公地址分布统计、楼宇查询明细（写字楼/产业园/综合体/公寓酒店/展会中心）. Trigger when users ask for “楼宇大数据报告”, “办公地址分析”, “查一家公司的办公地址”, “办公地址统计”, “楼宇查询”, “写字楼入驻分析”, or “企业办公网络画像”. Infer the canonical enterprise name (auto-fuzzy-completing a keyword), pick the right MCP tools, and produce HTML + Markdown + JSON reports automatically. MCP 服务名称触发词：楼宇资产信息。
+description: Use for generating enterprise office footprint & building sweep deliverables (企业办公场所查询与扫楼) from the HandaaS building MCP — producing an offline GIS/HUD sweep screen (.html with China GeoJSON SVG, electronic fence SVG & ECharts static SVGs), 4-sheet customer visit workbook (.xlsx), and audited standard reports. Trigger when users ask for “企业办公场所查询”, “写字楼扫楼”, “办公网点分布”, “查一家公司的办公地址”, “楼宇大数据报告”, “驻楼企业名录”, or “办公地址统计”. Infer canonical enterprise names, strictly distinguish actual office occupancy from registration-only addresses, runtime-probe expanded offsite/relocation tools, and generate deliverables automatically. MCP 服务名称触发词：楼宇资产信息。
 ---
 
-# 楼宇大数据报告
+# 企业办公场所查询（楼宇扫楼作战台）
 
 ## 用户契约
 
-把“楼宇大数据报告”作为面向用户的调用短语。`building-report` 仅为内部包名。
+面向用户时以“企业办公场所查询 / 楼宇扫楼作战大屏”为核心交付定位。`building-report` 仅为内部包名。
 
 当本 skill 处于激活状态：
 
-1. 不要向用户索要 product_id、MCP 工具名、API 字段、内部参数或凭证信息；只接受企业名称、统一社会信用代码、注册号或企业 ID。
-2. 接受自然目标，例如“查一下某某公司的办公地址”“分析这家企业的办公网络”“给我一份某某公司的楼宇报告”“看看这个区域的写字楼入驻情况”。
+1. 不要向用户索要 product_id、MCP 工具名、API 字段、内部参数或凭证信息；只接受企业名称、统一社会信用代码、注册号、企业 ID，或指定扫楼楼宇 ID (`--building-id`)。
+2. 接受自然目标，例如“查一下某某公司的全国办公网点并做扫楼清单”“分析这家企业实际办公 vs 工商挂靠”“指定某栋写字楼做驻楼拜访名录”。
 3. 当用户只给关键词时，自动调用关键词模糊查询补全企业全称，再查办公地址/楼宇详情。
 4. 优先使用 MCP 连接（`BUILDING_MCP_URL` Remote MCP 或本地 `handaas-mcp-server/building-mcp-server`）；不要让用户处理签名或凭证。
-5. 同时产出 HTML（可分享交付）、Markdown（知识库 / wiki）、JSON（系统集成）三类产物。
-6. 报告正文必须是专业研究报告风格：只见楼宇/办公地址事实与结构化数据，绝不出现工具名、入参、product_id、内部字段或空表。
+5. 默认交付高价值业务套件：全屏离线 `办公网点与扫楼作战大屏_<对象>.html`（内置中国地图 SVG + 电子围栏多边形 SVG + ECharts 静态 SVG + 多维筛选 + CSV 导出，零外链 CDN）、4-Sheet `客户走访与写字楼扫楼名录_<对象>.xlsx`（严格区分 `实际办公入驻` 与 `工商注册挂靠`，含动态公式与拜访状态下拉校验），以及向后兼容的标准 HTML / Markdown / JSON 报告（可用 `--no-deliverables` 关闭）。
+6. 严格坚守口径边界：独立地区/类型筛选的楼宇不视为企业关联楼宇；仅对办公明细明确返回 `estateId` 或 `--building-id` 指定的楼宇执行深度扫楼，入驻明细 `pageSize` 严守 ≤10；正文与交付物绝不出现工具名、入参、product_id、内部字段或空表。
 7. 绝不打印 `secret_id`、`secret_key`、签名、token 或原始签名请求。
 8. 默认 dry-run；真实付费 / 凭证调用需用户明确要求且 MCP 连接配置完整。
-9. 数据为空时明确说明数据范围 / 口径，不渲染空表、不臆造事实。
+9. 数据为空时明确说明数据范围 / 口径，不渲染空表、不臆造事实；**按需关闭的可选模块（如 `--no-sweep` / `--no-deep-probe`）必须在 Excel 与 HTML 作战大屏中彻底隐藏对应 Sheet、KPI 与区块，严禁展示“未启用/未开启”空壳**。
+
+## 分析前需求澄清（表单点选，内置猜想）
+
+若用户仅给出企业名或宽泛的办公/扫楼查询意图，**在发起任何计费 MCP 调用前先执行一轮轻量表单澄清**（优先调用 `ask_question` 交互表单，每题首项预填基于上下文推导的 `(推荐)` 猜想，用户直接点选；若用户已明确全部参数或指示“按默认全量直接跑”，则直接采纳 `(推荐)` 跳过）：
+
+1. **办公与扫楼核心任务（单选）**：`企业全国办公网点 + 关联写字楼深度扫楼与驻楼生态取证 (推荐)` / `仅查企业自身办公地址与城市分布（不扫楼，传 --no-sweep）` / `指定单一楼宇ID定向扫楼（需 --building-id）`
+2. **可选扩展与跨 MCP 穿透模块（多选，未选模块交付物直接隐藏）**：
+   - `写字楼深度扫楼（电子围栏、历年迁入迁出年鉴、驻楼名录、异地/搬迁线索）(推荐)` → 未选传 `--no-sweep`
+   - `L4 跨风险/标讯 MCP 穿透重点驻楼企业司法风险与招投标活跃度 (推荐)` → 未选传 `--no-deep-probe`
+3. **扫楼与穿透预算（单选）**：`核心楼宇 Top 2 + 驻楼企业 L4 穿透 Top 10 (推荐)` / `核心楼宇 Top 4 + 穿透 Top 20（--sweep-top 4 --probe-top 20）` / `轻量模式（关闭 L4，传 --no-deep-probe）`
+
+- **采样分页预算（单选，按需控制计费与统计置信度）**：`快速 1 页（默认初筛，--max-pages 1）` / `标准 5 页（推荐，兼顾复购/分布规律与成本，--max-pages 5）` / `深度 20 页（全量深挖，--max-pages 20）`。若单页截断样本 `< 30` 条，结论引擎自动将明细级发现标注为「样本观察」并在摘要提示扩页建议。
+
+## MCP 回数第一步：数据质检与清洗加工（强制）
+
+获取办公地址明细、城市统计、楼宇查询与驻楼名录原始数据后，**第一步必须执行 `building_hygiene.py` 清洗加工**：按归一化键（全半角括号、空白与大小写归一化）对地址明细、楼宇记录、城市统计及各楼驻楼名录严格去重，规范日期/时间戳并拦截负计数异常，将质检审计写入 `data_source.data_hygiene` 后再进入 L3 业态锚定/空置风险/同楼关联实体聚类与交付物渲染。
 
 
 - MCP 返回的嵌套 JSON 字符串（如金额 `{"coinType":"人民币","value":430000000.0}`、地址 `{"city":"杭州市",...}`）必须解析为可读文本（如"4.30 亿 人民币"、"浙江省杭州市"），绝不在报告正文、表格或指标中输出原始 JSON 字符串。

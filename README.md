@@ -152,16 +152,16 @@ python scripts/compose_report.py \
   --pdf-output output/report.pdf
 ```
 
-同时产出四个文件：
+同时产出高价值扫楼交付套件与标准研究报告：
 
 | 文件 | 说明 |
 | --- | --- |
-| `output/report.html` | 浏览器直接打开，无需 Node / 服务器 / 网络；图表先显示内嵌静态 SVG，允许 JavaScript 时增强 tooltip / 图例交互 |
-| `output/report.md` | Markdown 格式，适合放入 Wiki / 文档系统 |
-| `output/report.json` | 结构化原始数据，适合二次处理 |
+| `output/办公网点与扫楼作战大屏_<对象>.html` | 全屏离线 GIS/HUD 大屏（中国省市热力地图 SVG + 电子围栏多边形 SVG + ECharts 静态 SVG + 实际办公/挂靠筛选与 CSV 导出），零外部 CDN |
+| `output/客户走访与写字楼扫楼名录_<对象>.xlsx` | 4-Sheet 客户走访与扫楼名录 Excel（内置动态公式与拜访状态下拉校验，显式区分实际办公入驻 vs 工商注册挂靠） |
+| `output/report.html` / `output/report.md` / `output/report.json` | 向后兼容的标准 HTML / Markdown / JSON 报告 |
 | `output/report.pdf` | 打印友好版，需安装 Playwright；含图表的生成另需 Node.js |
 
-HTML 打开时先显示生成期内嵌的静态 SVG 图表，无需 JavaScript；允许 JavaScript 时再以 ECharts 增强 tooltip、图例等交互，交互失败仍保留静态图表。静态优先渲染不保证会剥离 SVG / 图片或只展示 HTML 源码的平台能显示图表。
+> 支持 `--building-id <estateId>` 指定写字楼扫楼、 `--sweep-top N` 控制深度画像楼宇上限（默认 2），或加 `--no-deliverables` 仅生成标准报告三件套。HTML 打开时先显示生成期内嵌的静态 SVG 图表，无需 JavaScript；允许 JavaScript 时再以 ECharts 增强 tooltip、图例等交互，交互失败仍保留静态图表。静态优先渲染不保证会剥离 SVG / 图片或只展示 HTML 源码的平台能显示图表。
 
 ### 重渲染已有 JSON
 

@@ -90,4 +90,24 @@ product_id：`6786528b1677add9f93435db`。
 3. `building_bigdata_office_address_stats` → 城市分布统计。
 4. `building_bigdata_building_query` → 楼宇库存查询（可按 `address` / `estatePropertyType` 检索目标区域楼盘）。
 
-> 单次企业报告通常调用 3-4 个工具；办公地址类工具入参为企业主体 `matchKeyword` + `keywordType`，楼宇查询可独立按地区/类型检索。
+> 单次企业报告通常调用 3-4 个基础工具；办公地址类工具入参为企业主体 `matchKeyword` + `keywordType`，楼宇查询可独立按地区/类型检索。
+
+---
+
+## 写字楼深度扫楼工具（按明确 `estateId` 或 `--building-id` 激活）
+
+以下 6 个楼宇维度工具仅对办公明细中明确返回的 `estateId` 或显式传入 `--building-id` 的楼宇触发（单楼上限受 `--sweep-top` 与 `pageSize <= 10` 控制）：
+
+- `building_bigdata_building_basic_info`（`6786528b1677add9f93435b4`）：楼宇基础信息（开发商/物业/商圈/均价/入驻总量）。
+- `building_bigdata_resident_type_stats`（`6786528b1677add9f93435ab`）：楼宇入驻类型统计（实际办公入驻数 vs 工商注册入驻数 vs 活跃数）。
+- `building_bigdata_resident_distribution_stats`（`6786528b1677add9f93435a4`）：入驻行业/榜单/注册资本/年限分布。
+- `building_bigdata_resident_enterprise_details`（`6786528b1677add9f9343582`）：驻楼企业扫楼明细（强制 `pageSize <= 10`，返回 `officeSettleType` 区分 `办公地址入驻` / `工商注册入驻`）。
+- `building_bigdata_building_electronic_fence`（`6786528b1677add9f93435ea`）：楼宇经纬度与 `estateCoords` 电子围栏多边形。
+- `building_bigdata_building_yearbook`（`6786528b1677add9f93435d2`）：楼宇历年企业新增/迁入/迁出/灭失趋势年鉴。
+
+## 增量扩展工具（运行时 `list_tools` 自动探测）
+
+以下 2 个工具已在最新版 `building-mcp-server` 中增量上线；若连接旧版远端 MCP 未包含以下工具，脚本自动跳过：
+
+- `building_bigdata_offsite_office`（`6858d2f89ae50a5069dfe24c`）：企业异地办公布局、活跃区域与产研协同识别。
+- `building_bigdata_potential_relocation`（`6858f58f7f2b43f4f50bc94f`）：企业潜在迁址动向（租约/扩张/异地办公信号）。
