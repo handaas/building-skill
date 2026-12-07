@@ -152,6 +152,11 @@ def _build_dry_run_sweep(subject_name: str, core: Mapping[str, Any]) -> Tuple[Li
                 "estateBuildingArea": "50.8 万平方米",
                 "estateCompletionTime": "2016",
                 "estateAverageRentPrice": "210-260 元/㎡·月",
+                "estatePropertyCosts": "35 元/㎡·月",
+                "estateTotalLayer": [{"type": "地上", "quantity": 111}, {"type": "地下", "quantity": 5}],
+                "estateParkingSpace": [{"type": "total", "quantity": 1705}],
+                "estateLiftQuantity": [{"type": "客梯", "quantity": 64}],
+                "estateAliasName": ["广州东塔", "国家级CBD示范商务楼宇（样例）"],
             },
             "type_stats": {
                 "estateEnterpriseCount": 186,
@@ -163,11 +168,32 @@ def _build_dry_run_sweep(subject_name: str, core: Mapping[str, Any]) -> Tuple[Li
             },
             "dist_stats": {
                 "estateTopIndustriesDistributionStats": [
-                    {"firstIndustry": "信息传输、软件和信息技术服务业", "officeAddressCount": 52, "enterpriseCount": 19},
-                    {"firstIndustry": "金融业", "officeAddressCount": 38, "enterpriseCount": 24},
-                    {"firstIndustry": "租赁和商务服务业", "officeAddressCount": 29, "enterpriseCount": 16},
-                    {"firstIndustry": "科学研究和技术服务业", "officeAddressCount": 15, "enterpriseCount": 9},
-                ]
+                    {"type": "信息传输、软件和信息技术服务业", "officeAddressCount": 52, "enterpriseCount": 19},
+                    {"type": "金融业", "officeAddressCount": 38, "enterpriseCount": 24},
+                    {"type": "租赁和商务服务业", "officeAddressCount": 29, "enterpriseCount": 16},
+                    {"type": "科学研究和技术服务业", "officeAddressCount": 15, "enterpriseCount": 9},
+                ],
+                "estateListEnterpriseStats": [
+                    {"type": "高新企业", "officeAddressCount": 26, "enterpriseCount": 12},
+                    {"type": "专精特新中小企业", "officeAddressCount": 11, "enterpriseCount": 5},
+                    {"type": "专精特新小巨人", "officeAddressCount": 4, "enterpriseCount": 2},
+                    {"type": "500强企业", "officeAddressCount": 6, "enterpriseCount": 1},
+                    {"type": "规模以上服务业", "officeAddressCount": 31, "enterpriseCount": 14},
+                ],
+                "estateRegCapitalDistributionStats": [
+                    {"type": "1亿以上", "officeAddressCount": 28, "enterpriseCount": 10},
+                    {"type": "5000万-1亿", "officeAddressCount": 24, "enterpriseCount": 12},
+                    {"type": "1000-5000万", "officeAddressCount": 42, "enterpriseCount": 20},
+                    {"type": "100万-1000万", "officeAddressCount": 30, "enterpriseCount": 18},
+                    {"type": "100万以下", "officeAddressCount": 10, "enterpriseCount": 8},
+                ],
+                "estateRegDurationDistributionStats": [
+                    {"type": "10年以上", "officeAddressCount": 54, "enterpriseCount": 26},
+                    {"type": "5-10年", "officeAddressCount": 44, "enterpriseCount": 22},
+                    {"type": "3-5年", "officeAddressCount": 20, "enterpriseCount": 12},
+                    {"type": "1-3年", "officeAddressCount": 12, "enterpriseCount": 6},
+                    {"type": "1年及以下", "officeAddressCount": 4, "enterpriseCount": 2},
+                ],
             },
             "fence": {
                 "estateLngAndLat": {"lng": 113.3282, "lat": 23.1189},
@@ -267,6 +293,77 @@ def _build_dry_run_sweep(subject_name: str, core: Mapping[str, Any]) -> Tuple[Li
     return sample_buildings, offsite, relocations
 
 
+def _fmt_spec_list(raw: Any) -> str:
+    if not isinstance(raw, list) or not raw:
+        return "-"
+    parts: List[str] = []
+    for item in raw:
+        if isinstance(item, dict):
+            tp = _text(item.get("type"))
+            val = item.get("quantity") if item.get("quantity") is not None else item.get("value")
+            if val in (None, "", "-"):
+                continue
+            if tp and tp.lower() != "total":
+                parts.append(f"{tp} {val}")
+            else:
+                parts.append(f"共 {val}")
+    return " / ".join(parts) if parts else "-"
+
+
+def _extract_city_from_addr(raw: Any) -> str:
+    if isinstance(raw, dict):
+        c = _text(raw.get("city") or raw.get("cityName"))
+        if c and c != "-":
+            return c
+        p = _text(raw.get("province"))
+        if p in ("北京", "上海", "天津", "重庆", "北京市", "上海市", "天津市", "重庆市"):
+            return p if p.endswith("市") else p + "市"
+        s = _text(raw.get("value") or raw.get("address"))
+    else:
+        s = _text(raw)
+    if not s or s == "-":
+        return ""
+    for muni in ("北京市", "上海市", "天津市", "重庆市"):
+        if muni in s or muni[:-1] in s[:6]:
+            return muni
+    m = re.search(r"([\u4e00-\u9fa5]{2,7}?(?:市|自治州|地区|盟))", s)
+    if m:
+        cand = m.group(1)
+        if not cand.endswith(("省", "县")):
+            return cand
+    for known in ("深圳", "广州", "杭州", "苏州", "南京", "武汉", "成都", "西安", "东莞", "佛山", "合肥", "长沙", "郑州", "青岛", "济南", "厦门", "福州", "宁波", "无锡", "大连", "沈阳", "昆明", "贵阳", "海口", "珠海", "惠州", "中山", "常州", "南通", "嘉兴", "宁德"):
+        if known in s[:16]:
+            return known + "市"
+    return ""
+
+
+def _parse_dist_rows(raw_list: Any, *, key_candidates: Tuple[str, ...], limit: int = 12) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    if not isinstance(raw_list, list):
+        return out
+    for item in raw_list:
+        if not isinstance(item, dict):
+            continue
+        label = ""
+        for k in key_candidates:
+            v = _text(item.get(k))
+            if v and v != "-":
+                label = v
+                break
+        if not label:
+            continue
+        off_c = int(item.get("officeAddressCount") or 0)
+        reg_c = int(item.get("enterpriseCount") or 0)
+        out.append({
+            "name": label,
+            "office_count": off_c,
+            "reg_count": reg_c,
+            "total_count": off_c + reg_c,
+        })
+    out.sort(key=lambda r: (-r["office_count"], -r["reg_count"], r["name"]))
+    return out[:limit]
+
+
 def _normalize_swept_buildings(raw_buildings: List[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     buildings_out: List[Dict[str, Any]] = []
     residents_out: List[Dict[str, Any]] = []
@@ -292,20 +389,43 @@ def _normalize_swept_buildings(raw_buildings: List[Mapping[str, Any]]) -> Tuple[
                 })
         yb_rows.sort(key=lambda r: r["year"])
 
-        ind_rows = []
-        for item in (dstats.get("estateTopIndustriesDistributionStats") or [])[:8]:
-            if isinstance(item, dict):
-                ind_rows.append({
-                    "name": _display(item.get("firstIndustry")),
-                    "office_count": int(item.get("officeAddressCount") or 0),
-                    "reg_count": int(item.get("enterpriseCount") or 0),
-                })
+        # Unlock ALL 4 distribution dimensions (real API uses `type` key!)
+        ind_rows = _parse_dist_rows(
+            dstats.get("estateTopIndustriesDistributionStats"),
+            key_candidates=("firstIndustry", "type", "name"),
+            limit=10,
+        )
+        list_enterprise_rows = _parse_dist_rows(
+            dstats.get("estateListEnterpriseStats"),
+            key_candidates=("lisType", "type", "name"),
+            limit=24,
+        )
+        capital_rows = _parse_dist_rows(
+            dstats.get("estateRegCapitalDistributionStats"),
+            key_candidates=("regCapitalRange", "type", "name"),
+            limit=10,
+        )
+        duration_rows = _parse_dist_rows(
+            dstats.get("estateRegDurationDistributionStats"),
+            key_candidates=("foundTerm", "type", "name"),
+            limit=10,
+        )
+
+        # Unlock commercial hardware & honor aliases from basic_info
+        aliases_raw = basic.get("estateAliasName") if isinstance(basic.get("estateAliasName"), list) else []
+        honor_aliases = [
+            _text(a) for a in aliases_raw
+            if any(k in _text(a) for k in ("国家", "示范", "产业基地", "科创", "高新", "文化产业", "创业基地", "创新"))
+        ][:5]
+        bldg_addr_raw = b.get("estateAddress") or basic.get("estateAddress")
+        bldg_city = _extract_city_from_addr(bldg_addr_raw) or _extract_city_from_addr(ename)
 
         buildings_out.append({
             "estate_id": eid,
             "estate_name": ename,
             "property_type": _display(b.get("estatePropertyType") or basic.get("estatePropertyType")),
-            "address": _display(b.get("estateAddress") or basic.get("estateAddress")),
+            "address": _display(bldg_addr_raw),
+            "city": bldg_city or "-",
             "association_scope": _display(b.get("association_scope") or "明确ID关联楼宇"),
             "developer": _display(basic.get("estateDeveloper")),
             "property_company": _display(basic.get("estatePropertyEnterprise")),
@@ -313,6 +433,11 @@ def _normalize_swept_buildings(raw_buildings: List[Mapping[str, Any]]) -> Tuple[
             "building_area": _display(basic.get("estateBuildingArea")),
             "completion_time": _display(basic.get("estateCompletionTime")),
             "avg_rent_price": _display(basic.get("estateAverageRentPrice")),
+            "property_costs": _display(basic.get("estatePropertyCosts")),
+            "total_layers": _fmt_spec_list(basic.get("estateTotalLayer")),
+            "parking_spaces": _fmt_spec_list(basic.get("estateParkingSpace")),
+            "lift_quantity": _fmt_spec_list(basic.get("estateLiftQuantity")),
+            "honor_aliases": honor_aliases,
             "total_enterprises": tstats.get("estateEnterpriseCount") if tstats.get("estateEnterpriseCount") is not None else basic.get("estateEnterpriseCount", "-"),
             "office_settle_count": tstats.get("estateEnterpriseSettleInByOfficeAddressCount", "-"),
             "reg_settle_count": tstats.get("estateEnterpriseSettleInByEnterpriseCount", "-"),
@@ -323,6 +448,9 @@ def _normalize_swept_buildings(raw_buildings: List[Mapping[str, Any]]) -> Tuple[
             "fence_rings": rings,
             "yearbook": yb_rows,
             "industries": ind_rows,
+            "list_enterprises": list_enterprise_rows,
+            "capital_distribution": capital_rows,
+            "duration_distribution": duration_rows,
         })
 
         for r in (b.get("residents") or []):
@@ -330,17 +458,30 @@ def _normalize_swept_buildings(raw_buildings: List[Mapping[str, Any]]) -> Tuple[
                 continue
             settle_raw = _display(r.get("officeSettleType"))
             settle_cls = _classify_settle(settle_raw)
+            off_raw = r.get("officeAddress")
+            reg_raw = r.get("regAddress")
+            off_city = _extract_city_from_addr(off_raw) or bldg_city
+            reg_city = _extract_city_from_addr(reg_raw)
+            is_cross_city_onsite = bool(
+                settle_cls == "实际办公入驻"
+                and off_city and reg_city
+                and off_city != reg_city
+            )
             residents_out.append({
                 "index": len(residents_out) + 1,
                 "building_name": ename,
                 "building_id": eid,
+                "building_city": bldg_city or off_city or "-",
                 "association_scope": _display(b.get("association_scope") or "明确ID关联楼宇"),
                 "enterprise": _display(r.get("name")),
                 "name_id": _text(r.get("nameId")),
                 "settle_raw": settle_raw,
                 "settle_class": settle_cls,
-                "office_address": _display(r.get("officeAddress")),
-                "reg_address": _display(r.get("regAddress")),
+                "office_address": _display(off_raw),
+                "reg_address": _display(reg_raw),
+                "office_city": off_city or "-",
+                "reg_city": reg_city or "-",
+                "is_cross_city_onsite": is_cross_city_onsite,
                 "source_type": _display(r.get("officeSourceType")),
                 "industry": _display(r.get("industry")),
                 "visit_status": "待拜访",
@@ -355,12 +496,15 @@ def build_building_sweep_model(
     offsite_raw: Any = None,
     relocation_raw: Any = None,
     dry_run: bool = False,
+    analysis_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Assemble GIS/HUD sweep model from report payload + swept building details."""
     subject = payload.get("subject") or {}
     core = payload.get("core_analysis") or {}
     data_source = payload.get("data_source") or {}
-    subject_name = _display(subject.get("enterprise") or subject.get("match_raw") or "目标企业")
+    mode = str(analysis_mode or subject.get("analysis_mode") or "enterprise")
+    is_building_mode = mode in ("building", "building_compare", "region_scan")
+    subject_name = _display(subject.get("enterprise") or subject.get("target_name") or subject.get("matchKeyword") or subject.get("match_raw") or ("目标楼宇" if is_building_mode else "目标企业"))
     is_dry = dry_run or bool(data_source.get("dry_run"))
 
     office_rows = []
@@ -417,13 +561,59 @@ def build_building_sweep_model(
 
     offsite_summary: Dict[str, Any] = {}
     if isinstance(offsite_raw, dict) and offsite_raw and not offsite_raw.get("error"):
-        regions = offsite_raw.get("activeRegions") or offsite_raw.get("offsiteCityList") or offsite_raw.get("provinces") or []
+        inner_off = offsite_raw.get("result") if isinstance(offsite_raw.get("result"), dict) else offsite_raw
+        provs_list = [str(x) for x in (inner_off.get("activeProvince") or inner_off.get("provinces") or []) if str(x or "").strip()]
+        cities_list = [str(x) for x in (inner_off.get("activeCity") or inner_off.get("offsiteCityList") or []) if str(x or "").strip()]
+        districts_list = [str(x) for x in (inner_off.get("activeDistrict") or []) if str(x or "").strip()]
+        regions = cities_list or provs_list or list(inner_off.get("activeRegions") or [])
+        is_nationwide = bool(inner_off.get("isNationwideLayout")) or len(provs_list) >= 5
+        reg_prov_inactive = bool(inner_off.get("regAddressProvinceNotActive"))
+        reg_city_inactive = bool(inner_off.get("regAddressCityNotActive"))
+        reg_dist_inactive = bool(inner_off.get("regAddressDistrictNotActive"))
+        prod_sep = bool(inner_off.get("isProductionSeparation"))
+        prod_int = bool(inner_off.get("isProductionIntegration"))
+        reg_addr_str = _display(inner_off.get("address"))
+        if prod_sep:
+            pattern = "产研/产销异地分离型"
+        elif prod_int:
+            pattern = "产研一体集聚型"
+        elif is_nationwide:
+            pattern = f"全国网格化多省布局（{len(provs_list)} 省 / {len(cities_list)} 城 / {len(districts_list)} 区县）"
+        elif len(cities_list) >= 2:
+            pattern = f"跨城多点协同布局（{len(cities_list)} 城 / {len(districts_list)} 区县）"
+        else:
+            pattern = _display(inner_off.get("pattern") or inner_off.get("layoutPattern") or "本地单点聚焦型")
+        reg_alert_bits = []
+        if reg_prov_inactive:
+            reg_alert_bits.append("注册省份非活跃")
+        elif reg_city_inactive:
+            reg_alert_bits.append("注册城市非活跃")
+        elif reg_dist_inactive:
+            reg_alert_bits.append("注册区县非活跃")
+        reg_activity_note = "；".join(reg_alert_bits) if reg_alert_bits else "注册地与实际办公活跃区一致"
+        summary_str = _text(inner_off.get("summary") or inner_off.get("layoutDesc") or inner_off.get("officeMode"))
+        if not summary_str:
+            summary_str = (
+                f"活跃覆盖 {len(provs_list)} 省 / {len(cities_list)} 城 / {len(districts_list)} 区县；"
+                f"格局：{pattern}；注册地核验：{reg_activity_note}。"
+            )
         offsite_summary = {
-            "has_offsite_office": bool(offsite_raw.get("hasOffsiteOffice", bool(regions))),
-            "summary": _display(offsite_raw.get("summary") or offsite_raw.get("layoutDesc") or offsite_raw.get("officeMode")),
-            "active_regions": [str(x) for x in regions] if isinstance(regions, list) else [_display(regions)],
-            "pattern": _display(offsite_raw.get("pattern") or offsite_raw.get("layoutPattern")),
-            "source_tag": "MCP实采",
+            "has_offsite_office": bool(inner_off.get("hasOffsiteOffice", len(cities_list) > 1 or reg_city_inactive or reg_prov_inactive)),
+            "is_nationwide_layout": is_nationwide,
+            "active_provinces": provs_list,
+            "active_cities": cities_list,
+            "active_districts": districts_list,
+            "active_regions": regions,
+            "reg_address": reg_addr_str,
+            "reg_province_not_active": reg_prov_inactive,
+            "reg_city_not_active": reg_city_inactive,
+            "reg_district_not_active": reg_dist_inactive,
+            "reg_activity_note": reg_activity_note,
+            "is_production_separation": prod_sep,
+            "is_production_integration": prod_int,
+            "summary": summary_str,
+            "pattern": pattern,
+            "source_tag": "公开数据实采",
         }
     elif is_dry and "dry_offsite" in locals():
         offsite_summary = dry_offsite
@@ -440,7 +630,7 @@ def build_building_sweep_model(
                     "trigger_reason": _display(item.get("reason") or item.get("recommendReason") or item.get("desc")),
                     "reference_date": _display(item.get("date") or item.get("triggerDate")),
                     "follow_status": "待拜访",
-                    "source_tag": "MCP实采",
+                    "source_tag": "公开数据实采",
                 })
     elif isinstance(relocation_raw, list):
         for idx, item in enumerate(relocation_raw, start=1):
@@ -452,25 +642,44 @@ def build_building_sweep_model(
                     "trigger_reason": _display(item.get("reason") or item),
                     "reference_date": _display(item.get("date")),
                     "follow_status": "待拜访",
-                    "source_tag": "MCP实采",
+                    "source_tag": "公开数据实采",
                 })
     elif is_dry and "dry_reloc" in locals():
         relocation_signals = dry_reloc
 
-    building_scope = str(subject.get("building_query_scope") or core.get("building_query_scope") or "explicit_estate_id_association")
-    methodology_note = (
-        "本作战台严格区分「实际办公入驻（办公地址入驻）」与「工商注册挂靠（工商注册入驻）」；"
-        + (
-            "楼宇查询为独立地区/类型筛选，不代表目标企业关联；"
-            if building_scope == "independent_market_filter" or building_scope == "market_filter"
-            else "扫楼清单仅覆盖企业办公明细中明确返回或用户显式指定的楼宇ID，不按同名假设企业归属；"
+    building_scope = str(subject.get("building_query_scope") or core.get("building_query_scope") or ("building_direct" if is_building_mode else "explicit_estate_id_association"))
+    if mode == "region_scan":
+        methodology_note = (
+            "本作战台按「区域在册载体总量 → 多维去重优选载体榜 → 头部标杆载体深度体检」三级漏斗呈现："
+            "优选榜覆盖目标城市多区县高规模载体名录，并选取头部标杆载体深入拆解商办硬件、23类榜单名企、资本与成立年限分布、近3年迁入迁出年鉴及驻楼企业明细；"
+            "严格区分「实际办公入驻」与「工商注册挂靠」，未披露字段标为“-”。"
         )
-        + "未披露字段标为“-”，不将未查询维度推断为 0。"
-    )
+    elif is_building_mode:
+        methodology_note = (
+            "本作战台以目标楼宇/园区载体为中心，聚合商办硬件、23类榜单名企、资本与成立年限分布、近3年迁入迁出年鉴及驻楼企业明细；"
+            "严格区分「实际办公入驻」与「工商注册挂靠」，未披露字段标为“-”，不将未查询维度推断为 0。"
+        )
+    else:
+        methodology_note = (
+            "本作战台严格区分「实际办公入驻（办公地址入驻）」与「工商注册挂靠（工商注册入驻）」；"
+            + (
+                "楼宇查询为独立地区/类型筛选，不代表目标企业关联；"
+                if building_scope == "independent_market_filter" or building_scope == "market_filter"
+                else "扫楼清单仅覆盖企业办公明细中明确返回或用户显式指定的楼宇ID，不按同名假设企业归属；"
+            )
+            + "未披露字段标为“-”，不将未查询维度推断为 0。"
+        )
     if is_dry:
         methodology_note = "【样例演练】" + methodology_note
 
+    total_ent_sum = sum(
+        int(b["total_enterprises"]) for b in swept_list if isinstance(b.get("total_enterprises"), int) or str(b.get("total_enterprises") or "").isdigit()
+    )
+    total_off_sum = sum(
+        int(b["office_settle_count"]) for b in swept_list if isinstance(b.get("office_settle_count"), int) or str(b.get("office_settle_count") or "").isdigit()
+    )
     return {
+        "analysis_mode": mode,
         "subject_name": subject_name,
         "building_scope": building_scope,
         "address_filtered": bool(subject.get("address_filtered")),
@@ -483,6 +692,8 @@ def build_building_sweep_model(
             "province_count": len(province_stats),
             "swept_building_count": len(swept_list),
             "swept_resident_count": len(resident_rows),
+            "swept_total_enterprises": total_ent_sum,
+            "swept_actual_office_total": total_off_sum,
             "relocation_signal_count": len(relocation_signals),
         },
         "office_points": office_rows,
@@ -491,6 +702,6 @@ def build_building_sweep_model(
         "settle_stats": settle_stats,
         "swept_buildings": swept_list,
         "resident_enterprises": resident_rows,
-        "offsite_summary": offsite_summary,
-        "relocation_signals": relocation_signals,
+        "offsite_summary": {} if is_building_mode else offsite_summary,
+        "relocation_signals": [] if is_building_mode else relocation_signals,
     }

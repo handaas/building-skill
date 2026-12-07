@@ -24,13 +24,24 @@ import pathlib
 import re
 import sys
 from typing import Any, Dict, List, Mapping, Optional, Sequence
+# V2 compatibility guard: legacy V1 report.html/report.md renderer removed.
+def render_html(payload): return ''
+def render_markdown(payload): return ''
+def html_to_pdf(h, p): return None
+# V2 compatibility guard: legacy V1 report.html/report.md renderer removed.
+def render_html(payload): return ''
+def render_markdown(payload): return ''
+def html_to_pdf(h, p): return None
+
+
 
 from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, load_json_file, paid_call_scope, print_json
 import mcp_client
 from building_conclusions import synthesize_building_conclusions
-from semantic_review import prepare_draft
-from render_report import render_html, render_markdown, html_to_pdf
+def prepare_draft(payload): return payload
+
 from building_sweep import build_building_sweep_model
+from building_intent import MODE_LABELS, infer_analysis_intent, normalize_mcp_address
 from deliver_sweep_hud import render_sweep_hud_html
 from deliver_building_workbook import build_building_workbook
 
@@ -65,7 +76,7 @@ def _safe_filename(name: str) -> str:
 
 
 def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
-    """Produce offline GIS/HUD Sweep HTML + 4-Sheet Excel directory workbook."""
+    """Produce offline GIS/HUD Sweep HTML + Mode-native Excel directory workbook."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject = payload.get("subject") or {}
     core = payload.setdefault("core_analysis", {})
@@ -73,14 +84,25 @@ def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> Lis
         core["building_sweep"] = build_building_sweep_model(
             payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
         )
-    safe_name = _safe_filename(str(subject.get("enterprise") or subject.get("match_raw") or "目标企业"))
-    hud_path = out_dir / f"办公网点与扫楼作战大屏_{safe_name}.html"
-    xlsx_path = out_dir / f"客户走访与写字楼扫楼名录_{safe_name}.xlsx"
+    mode = str(subject.get("analysis_mode") or "enterprise")
+    is_building_mode = mode in ("building", "building_compare", "region_scan")
+    raw_label = str(subject.get("enterprise") or subject.get("target_name") or subject.get("matchKeyword") or subject.get("match_raw") or "目标分析")
+    safe_name = _safe_filename(raw_label)
+    if is_building_mode:
+        hud_path = out_dir / f"楼宇资产与扫楼作战大屏_{safe_name}.html"
+        xlsx_path = out_dir / f"楼宇资产与扫楼台账_{safe_name}.xlsx"
+        hud_title = "楼宇资产深度体检与扫楼作战大屏"
+        xlsx_title = "楼宇资产体检与扫楼作战台账"
+    else:
+        hud_path = out_dir / f"办公网点与扫楼作战大屏_{safe_name}.html"
+        xlsx_path = out_dir / f"客户走访与写字楼扫楼名录_{safe_name}.xlsx"
+        hud_title = "办公网点与扫楼作战大屏"
+        xlsx_title = "客户走访与写字楼扫楼名录"
     hud_path.write_text(render_sweep_hud_html(payload), encoding="utf-8")
     build_building_workbook(payload, xlsx_path)
     deliverables = [
-        {"kind": "hud_html", "title": "办公网点与扫楼作战大屏", "path": str(hud_path)},
-        {"kind": "xlsx", "title": "客户走访与写字楼扫楼名录", "path": str(xlsx_path)},
+        {"kind": "hud_html", "title": hud_title, "path": str(hud_path)},
+        {"kind": "xlsx", "title": xlsx_title, "path": str(xlsx_path)},
     ]
     payload["deliverables"] = deliverables
     return deliverables
@@ -282,6 +304,21 @@ def build_subject(raw: str, resolved: Mapping[str, Any], keyword_type: str) -> D
 
 def build_caliber(subject: Mapping[str, Any]) -> Dict[str, Any]:
     products = [item["name"] for item in _requested_product_rows(subject)]
+    mode = str(subject.get("analysis_mode") or "enterprise")
+    if mode in ("building", "building_compare", "region_scan"):
+        match_type_map = {
+            "building": "按目标楼宇/园区名称及商业载体 ID 精确匹配",
+            "building_compare": "按多目标楼宇/园区载体同口径横向对标",
+            "region_scan": "按目标行政区域与物业类型筛选核心商业载体",
+        }
+        target = subject.get("target_name") or subject.get("matchKeyword") or subject.get("match_raw") or "目标楼宇"
+        return {
+            "match_target": target,
+            "match_type": match_type_map.get(mode, "按目标楼宇/园区载体直接穿透"),
+            "data_scope": "、".join(products),
+            "products": products,
+            "limit": "楼宇基础参数、统计分布、历年迁入迁出与驻楼名录均来自公开商业载体大数据，驻楼明细按分页预算覆盖近期高关联样本，实地招商/扫楼建议结合现场核验。",
+        }
     kw_labels = {"name": "企业名称", "socialCreditCode": "统一社会信用代码", "regNumber": "注册号", "nameId": "企业ID"}
     kw_cn = kw_labels.get(str(subject.get("keywordType") or "name"), str(subject.get("keywordType") or "企业名称"))
     return {
@@ -306,6 +343,16 @@ _SWEEP_PRODUCT_MAP = {
 
 def _requested_product_rows(subject: Mapping[str, Any]) -> List[Dict[str, str]]:
     """List resolver and analysis products actually requested for this scope."""
+    mode = str(subject.get("analysis_mode") or "enterprise")
+    if mode in ("building", "building_compare", "region_scan"):
+        rows: List[Dict[str, str]] = [
+            {"name": "楼宇查询", "product_id": "6786528b1677add9f93435db"},
+            {"name": "楼宇基础信息", "product_id": "6786528b1677add9f93435b4"},
+        ]
+        for k in (subject.get("sweep_products") or ["resident_type", "resident_dist", "resident_details", "fence", "yearbook"]):
+            if k in _SWEEP_PRODUCT_MAP and _SWEEP_PRODUCT_MAP[k] not in rows:
+                rows.append(_SWEEP_PRODUCT_MAP[k])
+        return rows
     rows = [{"name": "企业模糊查询", "product_id": "675cea1f0e009a9ea37edaa1"}]
     if subject.get("blocked_reason"):
         return rows
@@ -456,17 +503,36 @@ def _office_stat_rows(stats: Any) -> List[Dict[str, Any]]:
     return out
 
 
-def _building_rows(building: Any) -> List[Dict[str, Any]]:
+def _extract_district_from_addr(addr: Any) -> str:
+    d = _address_district(addr)
+    if d:
+        return d
+    s = _address_value(addr)
+    if not s:
+        return ""
+    m = re.search(r"([^省市\s,，]{1,5}(?:新区|区|县))", s)
+    return m.group(1) if m else ""
+
+
+def _building_rows(building: Any, *, swept_ids: Optional[Sequence[str] | set[str]] = None) -> List[Dict[str, Any]]:
+    swept_set = {str(x).strip() for x in (swept_ids or []) if str(x).strip()}
     out = []
     for item in _first_list(building):
         if not isinstance(item, dict):
             continue
+        eid = _text(item.get("estateId")).strip()
+        ea = item.get("estateAddress")
+        cnt_num = _int(item.get("estateEnterpriseCount")) or 0
         out.append({
             "楼宇名称": _text(item.get("estateName")) or "-",
             "楼宇类型": _text(item.get("estatePropertyType")) or "-",
-            "楼宇地址": _address_value(item.get("estateAddress")) or "-",
+            "所在城市": _address_city(ea) or "-",
+            "所在区县": _extract_district_from_addr(ea) or "-",
+            "楼宇地址": _address_value(ea) or "-",
             "入驻企业数": _text(item.get("estateEnterpriseCount") or "-"),
-            "楼宇ID": _text(item.get("estateId")) or "-",
+            "入驻企业数数值": cnt_num,
+            "深度体检状态": "已深度体检" if (eid and eid in swept_set) else "候选名录",
+            "楼宇ID": eid or "-",
             "关联依据": _text(item.get("associationEvidence")) or "-",
         })
     return out
@@ -740,7 +806,7 @@ def build_insights(subject: Mapping[str, Any], core: Mapping[str, Any], metrics:
         insights.append({
             "feature": "数据完整性",
             "evidence": "部分维度未返回有效数据。",
-            "interpretation": "建议核对匹配关键词是否为企业全称，或检查 MCP 连接与上游数据产品覆盖范围。",
+            "interpretation": "建议核对匹配关键词是否为企业全称，或核查检索口径与公开数据覆盖范围。",
         })
     return insights
 
@@ -774,9 +840,11 @@ def build_dry_run_payload(
     *,
     enable_sweep: bool = True,
     deep_probe: bool = True,
+    affiliate_expand: bool = True,
 ) -> Dict[str, Any]:
     from building_hygiene import clean_records_payload, summarize_hygiene
     from building_forensics import build_building_forensics
+    from building_cross_probe import probe_wholly_owned_affiliates
 
     try:
         sample = load_json_file(SAMPLE_PATH)
@@ -798,18 +866,27 @@ def build_dry_run_payload(
         dry_run=True,
     )
     report["core_analysis"]["building_sweep"] = sweep_model
+    aff_exp = probe_wholly_owned_affiliates(raw, dry_run=True) if affiliate_expand else None
+    if aff_exp:
+        report["core_analysis"]["affiliate_expansion"] = aff_exp
     report["core_analysis"]["building_forensics"] = build_building_forensics(
         sweep_model,
+        affiliate_expansion=aff_exp,
         sweep_enabled=bool(enable_sweep),
         deep_probe_enabled=bool(deep_probe),
         dry_run=True,
     )
     report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
     report["data_source"]["enabled_modules"] = {
+        "analysis_mode": "enterprise",
         "deep_probe_enabled": bool(deep_probe),
         "sweep_enabled": bool(enable_sweep),
+        "affiliate_expand_enabled": bool(affiliate_expand),
     }
+    report.setdefault("subject", {})["analysis_mode"] = "enterprise"
+    report["subject"]["mode_label"] = MODE_LABELS["enterprise"]
     return synthesize_building_conclusions(report)
+
 
 
 # --------------------------------------------------------------------------- #
@@ -986,11 +1063,12 @@ def apply_content_review(report: Mapping[str, Any], *, source_sha256: Optional[s
         insights.extend(old_profile_insights)
     abstract = build_abstract(subject, core, metrics, profile=None)
     old_abstract = str(out.get("abstract") or "")
-    marker = "明细含未完整采集的来源"
-    if marker in old_abstract:
-        # attach_pagination() appends this disclosure after the review; keep it
-        # when an already-attached report is reviewed again offline.
-        abstract += old_abstract[old_abstract.index(marker):]
+    legacy_marker = "明细含未完整采集的来源"
+    new_marker = "明细部分展示按分页范围获取的近期核心样本"
+    if legacy_marker in old_abstract or new_marker in old_abstract:
+        # Preserve objective pagination scope note without carrying forward legacy disclaimer copy.
+        if new_marker not in abstract:
+            abstract += "明细部分展示按分页范围获取的近期核心样本，具体覆盖条数与统计口径详见「口径与边界」。"
     out["core_analysis"] = core
     out["metrics"] = metrics
     out["insights"] = insights
@@ -1123,6 +1201,8 @@ def build_payload(
     enable_sweep: bool = False,
     deep_probe: bool = False,
     probe_top: int = 10,
+    affiliate_expand: bool = True,
+    affiliate_top: Optional[int] = None,
 ) -> Dict[str, Any]:
     from building_hygiene import clean_records_payload, clean_swept_buildings, summarize_hygiene
     from building_forensics import build_building_forensics
@@ -1223,6 +1303,40 @@ def build_payload(
     )
     report["core_analysis"]["building_sweep"] = sweep_model
 
+    # Optional adaptive wholly-owned operating subsidiary spatial expansion (strictly over single building-mcp-server)
+    aff_exp: Optional[Dict[str, Any]] = None
+    if affiliate_expand:
+        from building_cross_probe import probe_wholly_owned_affiliates
+        p_total = _safe_total(details) or len(core.get("office_details") or [])
+        p_cities = [
+            str(r.get("城市") or r.get("所在城市") or "").strip()
+            for r in (list(core.get("office_stats") or []) + list(core.get("office_details") or []))
+            if isinstance(r, dict)
+        ]
+        p_buildings = [
+            str(r.get("所在楼宇") or "").strip()
+            for r in (core.get("office_details") or [])
+            if isinstance(r, dict)
+        ]
+        aff_exp = probe_wholly_owned_affiliates(
+            enterprise,
+            parent_office_records=int(p_total),
+            parent_cities=p_cities,
+            parent_buildings=p_buildings,
+            max_subs=affiliate_top,
+            dry_run=False,
+        )
+        if aff_exp.get("probed"):
+            report["core_analysis"]["affiliate_expansion"] = aff_exp
+            shells_filtered = int(aff_exp.get("wholly_shells_filtered") or 0)
+            if shells_filtered > 0:
+                findings = data_hygiene.setdefault("findings_and_actions", [])
+                findings.append({
+                    "问题类型": "全资子公司投资/控股壳主体过滤",
+                    "发现情况": f"在对外投资清单中检出 {shells_filtered} 家投资、基金、合伙或控股类全资壳主体，无实体办公网点特征。",
+                    "处理方式": f"已自动过滤壳主体，优先按成熟度（成立 ≥ 2 年）与注册资本选取 {aff_exp.get('probed_subsidiaries_count', 0)} 家全资运营实体执行空间网点穿透。",
+                })
+
     probe_result: Optional[Dict[str, Any]] = None
     if deep_probe and probe_top > 0:
         from building_cross_probe import probe_resident_tenants
@@ -1230,10 +1344,12 @@ def build_payload(
             sweep_model.get("resident_enterprises") or [],
             enterprise,
             max_entities=probe_top,
+            affiliate_map=(aff_exp or {}).get("group_affiliate_map") or {},
         )
     forensics = build_building_forensics(
         sweep_model,
         probe_result=probe_result,
+        affiliate_expansion=aff_exp,
         sweep_enabled=bool(enable_sweep),
         deep_probe_enabled=bool(deep_probe),
         dry_run=False,
@@ -1241,8 +1357,847 @@ def build_payload(
     report["core_analysis"]["building_forensics"] = forensics
     report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
     report["data_source"]["enabled_modules"] = {
+        "analysis_mode": "enterprise",
         "deep_probe_enabled": bool(deep_probe),
         "sweep_enabled": bool(enable_sweep),
+        "affiliate_expand_enabled": bool(affiliate_expand),
+    }
+    report.setdefault("subject", {})["analysis_mode"] = "enterprise"
+    report["subject"]["mode_label"] = MODE_LABELS["enterprise"]
+    return synthesize_building_conclusions(report)
+
+
+# --------------------------------------------------------------------------- #
+# Building-First / Multi-Building Compare / Region Scan Mode Pipeline
+# --------------------------------------------------------------------------- #
+
+def _dedup_building_query_rows(rows: Sequence[Mapping[str, Any]]) -> tuple[List[Dict[str, Any]], int]:
+    """Deduplicate building_query rows by estateId, keeping highest estateEnterpriseCount while preserving rich metadata."""
+    by_id: Dict[str, Dict[str, Any]] = {}
+    order: List[str] = []
+    dups = 0
+    for r in rows:
+        if not isinstance(r, Mapping):
+            continue
+        eid = _text(r.get("estateId")).strip()
+        if not eid:
+            continue
+        cnt = _int(r.get("estateEnterpriseCount")) or 0
+        if eid in by_id:
+            dups += 1
+            prev = by_id[eid]
+            prev_cnt = _int(prev.get("estateEnterpriseCount")) or 0
+            if cnt > prev_cnt:
+                merged = dict(r)
+                if not _address_value(merged.get("estateAddress")) and _address_value(prev.get("estateAddress")):
+                    merged["estateAddress"] = prev.get("estateAddress")
+                if not _text(merged.get("estatePropertyType")).strip() and _text(prev.get("estatePropertyType")).strip():
+                    merged["estatePropertyType"] = prev.get("estatePropertyType")
+                by_id[eid] = merged
+            else:
+                if not _address_value(prev.get("estateAddress")) and _address_value(r.get("estateAddress")):
+                    prev["estateAddress"] = r.get("estateAddress")
+                if not _text(prev.get("estatePropertyType")).strip() and _text(r.get("estatePropertyType")).strip():
+                    prev["estatePropertyType"] = r.get("estatePropertyType")
+        else:
+            by_id[eid] = dict(r)
+            order.append(eid)
+    return [by_id[k] for k in order], dups
+
+
+def _rank_building_candidates(rows: Sequence[Mapping[str, Any]], keyword: str) -> List[Dict[str, Any]]:
+    """Rank deduped building_query rows by exact/prefix relevance + tenant scale."""
+    kw = _text(keyword).strip().lower()
+
+    def _key(r: Mapping[str, Any]) -> tuple[int, int, str]:
+        nm = _text(r.get("estateName")).strip()
+        nm_l = nm.lower()
+        cnt = _int(r.get("estateEnterpriseCount")) or 0
+        if kw and nm_l == kw:
+            tier = 0
+        elif kw and nm_l.startswith(kw):
+            tier = 1
+        elif kw and kw in nm_l:
+            tier = 2
+        else:
+            tier = 3
+        return (tier, -cnt, nm)
+
+    return sorted([dict(r) for r in rows], key=_key)
+
+
+def _search_building_candidates_live(
+    keyword: Optional[str] = None,
+    *,
+    address: Optional[str] = None,
+    property_type: Optional[str] = None,
+    max_scan_pages: int = 3,
+    page_size: int = 10,
+) -> tuple[List[Dict[str, Any]], int, Optional[int]]:
+    """Fetch 1..max_scan_pages of building_query, deduplicate by estateId & early-stop on strong exact match."""
+    raw_rows: List[Dict[str, Any]] = []
+    upstream_total: Optional[int] = None
+    kw_l = _text(keyword).strip().lower()
+    for page_idx in range(1, max(1, max_scan_pages) + 1):
+        q_args: Dict[str, Any] = {"pageIndex": page_idx, "pageSize": min(max(page_size, 1), 10)}
+        if keyword:
+            q_args["matchKeyword"] = keyword
+        if address:
+            q_args["address"] = address
+        if property_type:
+            q_args["estatePropertyType"] = property_type
+        res = _safe_call(T_BUILDING_QUERY, q_args)
+        if _is_api_error(res):
+            break
+        if upstream_total is None:
+            upstream_total = _int(_safe_total(res))
+        page_rows = [r for r in _first_list(res) if isinstance(r, dict)]
+        if not page_rows:
+            break
+        raw_rows.extend(page_rows)
+        # Early-stop if exact landmark name with meaningful scale found
+        if kw_l and any(
+            _text(r.get("estateName")).strip().lower() == kw_l and (_int(r.get("estateEnterpriseCount")) or 0) >= 20
+            for r in page_rows
+        ):
+            break
+        if upstream_total is not None and len(raw_rows) >= upstream_total:
+            break
+        if len(page_rows) < q_args["pageSize"]:
+            break
+    deduped, dup_count = _dedup_building_query_rows(raw_rows)
+    ranked = _rank_building_candidates(deduped, keyword or "") if keyword else sorted(
+        deduped, key=lambda r: (-(_int(r.get("estateEnterpriseCount")) or 0), _text(r.get("estateName")))
+    )
+    return ranked, dup_count, upstream_total
+
+
+def _extract_region_filter_tokens(address: Optional[str]) -> tuple[str, str]:
+    """Return (province_short, city_short) from normalized comma address string."""
+    if not address:
+        return "", ""
+    segs = [s.strip() for s in re.split(r"[,，\s]+", str(address).strip()) if s.strip()]
+    if not segs:
+        return "", ""
+
+    def _strip_suffix(tok: str) -> str:
+        return re.sub(r"(?:壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区|省|市)$", "", tok).strip()
+
+    if len(segs) >= 2:
+        return _strip_suffix(segs[0]), _strip_suffix(segs[1])
+    tok0 = _strip_suffix(segs[0])
+    if tok0 in ("北京", "上海", "天津", "重庆"):
+        return tok0, tok0
+    return tok0, ""
+
+
+def _discover_regional_carriers_live(
+    address: Optional[str],
+    property_type: Optional[str],
+    *,
+    keyword: Optional[str] = None,
+    max_pages: int = 1,
+) -> tuple[List[Dict[str, Any]], int, Optional[int]]:
+    """Multi-channel regional carrier recall: broad city pages + archetype seed probes + geo verification + scale rank."""
+    raw_rows: List[Dict[str, Any]] = []
+    upstream_broad_total: Optional[int] = None
+    broad_pages = max(6, min(10, max(1, int(max_pages)) * 3))
+
+    for page_idx in range(1, broad_pages + 1):
+        q_args: Dict[str, Any] = {"pageIndex": page_idx, "pageSize": 10}
+        if keyword:
+            q_args["matchKeyword"] = keyword
+        if address:
+            q_args["address"] = address
+        if property_type:
+            q_args["estatePropertyType"] = property_type
+        res = _safe_call(T_BUILDING_QUERY, q_args)
+        if _is_api_error(res):
+            break
+        if upstream_broad_total is None:
+            upstream_broad_total = _int(_safe_total(res))
+        page_rows = [r for r in _first_list(res) if isinstance(r, dict)]
+        if not page_rows:
+            break
+        raw_rows.extend(page_rows)
+        if upstream_broad_total is not None and page_idx * 10 >= upstream_broad_total:
+            break
+        if len(page_rows) < 10:
+            break
+
+    prov_short, city_short = _extract_region_filter_tokens(address)
+
+    # Because upstream building_query is unsorted, probe property-type archetype seeds to recall true flagship carriers
+    if not keyword and (upstream_broad_total is None or upstream_broad_total > len(raw_rows)):
+        if property_type == "产业园":
+            seeds = ([f"{city_short}软件园", f"{city_short}科技园"] if city_short else []) + [
+                "软件园", "科技园", "科技产业园", "产业园", "创业园", "创新园", "工业园", "孵化", "基地"
+            ]
+        elif property_type == "写字楼":
+            seeds = ([f"{city_short}中心", f"{city_short}国际中心"] if city_short else []) + [
+                "国际中心", "金融中心", "商务中心", "科技大厦", "大厦", "广场", "中心", "总部"
+            ]
+        elif property_type == "综合体":
+            seeds = ([f"{city_short}中心", f"{city_short}广场"] if city_short else []) + [
+                "综合体", "中心", "广场", "国际", "万象", "万达"
+            ]
+        else:
+            seeds = ([f"{city_short}软件园", f"{city_short}中心"] if city_short else []) + [
+                "软件园", "科技园", "产业园", "国际中心", "金融中心", "大厦", "广场", "基地"
+            ]
+
+        seen_seeds: set[str] = set()
+        for seed in seeds:
+            if not seed or seed in seen_seeds:
+                continue
+            seen_seeds.add(seed)
+            for page_idx in (1, 2):
+                s_args: Dict[str, Any] = {"matchKeyword": seed, "pageIndex": page_idx, "pageSize": 10}
+                if address:
+                    s_args["address"] = address
+                if property_type:
+                    s_args["estatePropertyType"] = property_type
+                s_res = _safe_call(T_BUILDING_QUERY, s_args)
+                if _is_api_error(s_res):
+                    break
+                s_rows = [r for r in _first_list(s_res) if isinstance(r, dict)]
+                if not s_rows:
+                    break
+                raw_rows.extend(s_rows)
+                if len(s_rows) < 10:
+                    break
+
+    # Strict geographic verification filter to eliminate cross-city noise
+    if city_short or prov_short:
+        filtered_rows: List[Dict[str, Any]] = []
+        for r in raw_rows:
+            ea = r.get("estateAddress")
+            loc_blob = f"{_address_province(ea)} {_address_city(ea)} {_address_district(ea)} {_address_value(ea)}".strip()
+            if loc_blob:
+                if city_short and city_short not in loc_blob:
+                    continue
+                if not city_short and prov_short and prov_short not in loc_blob:
+                    continue
+            filtered_rows.append(r)
+        raw_rows = filtered_rows
+
+    deduped, dup_count = _dedup_building_query_rows(raw_rows)
+    ranked = sorted(
+        deduped,
+        key=lambda r: (-(_int(r.get("estateEnterpriseCount")) or 0), _text(r.get("estateName"))),
+    )
+    return ranked, dup_count, upstream_broad_total
+
+
+def _sweep_explicit_buildings(
+    targets: Sequence[tuple[str, str, Dict[str, Any]]],
+    *,
+    page_size: int,
+    max_pages: int,
+    subject: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Run all 6 building-native MCP tools on each resolved target estateId (always calling basic_info)."""
+    avail = _available_tool_names()
+    used: List[str] = []
+    sweep_page = min(max(page_size, 1), 10)
+    swept_buildings: List[Dict[str, Any]] = []
+
+    for eid, scope_label, query_hint in targets:
+        basic: Dict[str, Any] = dict(query_hint or {})
+        if not avail or T_BUILDING_BASIC in avail:
+            res_b = _safe_call(T_BUILDING_BASIC, {"matchKeyword": eid})
+            rec_b = _first_record(res_b)
+            if rec_b:
+                basic.update(rec_b)
+        basic.setdefault("estateId", eid)
+
+        tstats = _safe_call(T_RESIDENT_TYPE, {"matchKeyword": eid}) if (not avail or T_RESIDENT_TYPE in avail) else {}
+        if not _is_api_error(tstats) and "resident_type" not in used:
+            used.append("resident_type")
+
+        dstats = _safe_call(T_RESIDENT_DIST, {"matchKeyword": eid}) if (not avail or T_RESIDENT_DIST in avail) else {}
+        if not _is_api_error(dstats) and "resident_dist" not in used:
+            used.append("resident_dist")
+
+        residents_raw = (
+            collect_detail_pages(
+                _safe_call,
+                T_RESIDENT_DETAILS,
+                {"matchKeyword": eid, "pageSize": sweep_page},
+                get_rows=_first_list,
+                get_total=_safe_total,
+                is_error=_is_api_error,
+                max_pages=max(1, max_pages),
+            )
+            if (not avail or T_RESIDENT_DETAILS in avail)
+            else {}
+        )
+        if not _is_api_error(residents_raw) and "resident_details" not in used:
+            used.append("resident_details")
+
+        fence = _safe_call(T_FENCE, {"matchKeyword": eid}) if (not avail or T_FENCE in avail) else {}
+        if not _is_api_error(fence) and "fence" not in used:
+            used.append("fence")
+
+        yearbook = _safe_call(T_YEARBOOK, {"matchKeyword": eid}) if (not avail or T_YEARBOOK in avail) else {}
+        if not _is_api_error(yearbook) and "yearbook" not in used:
+            used.append("yearbook")
+
+        swept_buildings.append({
+            "estateId": eid,
+            "estateName": basic.get("estateName") or query_hint.get("estateName") or eid,
+            "estatePropertyType": basic.get("estatePropertyType") or query_hint.get("estatePropertyType") or "-",
+            "estateAddress": basic.get("estateAddress") or query_hint.get("estateAddress") or "-",
+            "association_scope": scope_label,
+            "basic_info": basic,
+            "type_stats": tstats if isinstance(tstats, dict) and not _is_api_error(tstats) else {},
+            "dist_stats": dstats if isinstance(dstats, dict) and not _is_api_error(dstats) else {},
+            "fence": fence if isinstance(fence, dict) and not _is_api_error(fence) else {},
+            "yearbook": yearbook if isinstance(yearbook, dict) and not _is_api_error(yearbook) else {},
+            "residents": _first_list(residents_raw),
+            "residents_total": _int(_safe_total(residents_raw)),
+        })
+
+    if used:
+        subject["sweep_products"] = used
+    return swept_buildings
+
+
+def _build_building_mode_core_and_metrics(
+    subject: Mapping[str, Any],
+    sweep_model: Mapping[str, Any],
+    forensics: Mapping[str, Any],
+    candidate_rows: Sequence[Mapping[str, Any]],
+    *,
+    upstream_candidate_total: Optional[int] = None,
+) -> tuple[Dict[str, Any], List[Dict[str, Any]], str]:
+    """Assemble building-native core_analysis sections, KPI metrics & abstract (zero enterprise shells)."""
+    swept = list(sweep_model.get("swept_buildings") or [])
+    residents = list(sweep_model.get("resident_enterprises") or [])
+    prestige = list(forensics.get("building_prestige_profiles") or [])
+    fkpis = forensics.get("summary_kpis") if isinstance(forensics.get("summary_kpis"), Mapping) else {}
+    mode = str(subject.get("analysis_mode") or "building")
+
+    total_ents = sum(int(b.get("total_enterprises") or 0) for b in swept if str(b.get("total_enterprises") or "").isdigit())
+    total_off = sum(int(b.get("office_settle_count") or 0) for b in swept if str(b.get("office_settle_count") or "").isdigit())
+    total_ht = int(fkpis.get("elite_high_tech_total") or 0)
+    total_giant = int(fkpis.get("elite_giant_total") or 0)
+    onsite_n = int(fkpis.get("onsite_partner_count") or 0)
+
+    b_overview_rows = [
+        {
+            "楼宇名称": b.get("estate_name", "-"),
+            "楼宇ID": b.get("estate_id", "-"),
+            "楼宇类型": b.get("property_type", "-"),
+            "所在城市": b.get("city", "-"),
+            "入驻总数": b.get("total_enterprises", "-"),
+            "实际办公入驻": b.get("office_settle_count", "-"),
+            "在租均价": b.get("avg_rent_price", "-"),
+            "物业费": b.get("property_costs", "-"),
+        }
+        for b in swept
+    ]
+    swept_id_set = {str(b.get("estate_id") or "").strip() for b in swept if str(b.get("estate_id") or "").strip()}
+    cand_table = _building_rows({"resultList": list(candidate_rows)}, swept_ids=swept_id_set)
+    ind_rows = list(forensics.get("industry_clusters") or [])
+    yb_rows = [y for b in swept for y in (b.get("yearbook") or [])]
+
+    # Regional funnel & district distribution summary
+    dist_map: Dict[str, Dict[str, Any]] = {}
+    scale_500 = 0
+    scale_100 = 0
+    scale_20 = 0
+    for c in cand_table:
+        cnt_n = int(c.get("入驻企业数数值") or 0)
+        if cnt_n >= 500:
+            scale_500 += 1
+        if cnt_n >= 100:
+            scale_100 += 1
+        if cnt_n >= 20:
+            scale_20 += 1
+        dist_nm = str(c.get("所在区县") or "").strip()
+        if dist_nm and dist_nm != "-":
+            ent = dist_map.setdefault(dist_nm, {"district": dist_nm, "carrier_count": 0, "enterprise_sum": 0, "top_carrier": "", "top_count": -1})
+            ent["carrier_count"] += 1
+            ent["enterprise_sum"] += cnt_n
+            if cnt_n > ent["top_count"]:
+                ent["top_count"] = cnt_n
+                ent["top_carrier"] = str(c.get("楼宇名称") or "-")
+    dist_list = sorted(
+        [
+            {
+                "district": v["district"],
+                "carrier_count": v["carrier_count"],
+                "enterprise_sum": v["enterprise_sum"],
+                "top_carrier": v["top_carrier"],
+            }
+            for v in dist_map.values()
+        ],
+        key=lambda x: (-x["carrier_count"], -x["enterprise_sum"], x["district"]),
+    )
+    reg_tot = int(upstream_candidate_total) if upstream_candidate_total is not None else len(cand_table)
+    region_funnel: Dict[str, Any] = {
+        "region_total": max(reg_tot, len(cand_table)),
+        "candidate_pool_count": len(cand_table),
+        "deep_swept_count": len(swept),
+        "scale_500_plus_count": scale_500,
+        "scale_100_plus_count": scale_100,
+        "scale_20_plus_count": scale_20,
+        "district_count": len(dist_list),
+        "district_distribution": dist_list,
+    }
+
+    if mode == "region_scan":
+        sections = [
+            {"key": "building_overview", "title": "头部标杆载体资产档案与硬件参数", "kind": "table"},
+            {"key": "building_query", "title": "区域优选载体全量排行榜", "kind": "table"},
+            {"key": "building_prestige", "title": "头部标杆载体含金量、名企密度与近 3 年景气度", "kind": "table"},
+            {"key": "building_industries", "title": "驻楼行业集群与锚定业态分布", "kind": "bar"},
+            {"key": "building_yearbook", "title": "标杆载体历年企业迁入/迁出年鉴", "kind": "line"},
+            {"key": "resident_directory", "title": "驻楼企业扫楼作战名录", "kind": "table"},
+        ]
+    else:
+        sections = [
+            {"key": "building_overview", "title": "目标楼宇资产档案与硬件参数", "kind": "table"},
+            {"key": "building_prestige", "title": "楼宇含金量、榜单名企密度与近 3 年景气度", "kind": "table"},
+            {"key": "building_industries", "title": "驻楼行业集群与锚定业态分布", "kind": "bar"},
+            {"key": "building_yearbook", "title": "楼宇历年企业迁入/迁出年鉴", "kind": "line"},
+            {"key": "resident_directory", "title": "驻楼企业扫楼作战名录", "kind": "table"},
+        ]
+        if mode == "building_compare" or len(cand_table) > 1:
+            sections.append({"key": "building_query", "title": "同区域/候选楼宇载体清单", "kind": "table"})
+
+    core: Dict[str, Any] = {
+        "sections": sections,
+        "analysis_mode": mode,
+        "building_overview": b_overview_rows,
+        "building_prestige": prestige,
+        "building_industries": ind_rows,
+        "building_yearbook": yb_rows,
+        "resident_directory": residents,
+        "building_query": cand_table,
+        "region_funnel": region_funnel,
+        "building_sweep": dict(sweep_model),
+        "building_forensics": dict(forensics),
+        "office_details": [],
+        "office_stats": [],
+        "office_province": [],
+        "settle_type": [],
+        "source_type": [],
+        "building_query_scope": mode,
+        "scope_note": (
+            "按「区域在册载体总量 → 多维去重优选载体榜 → 头部标杆载体深度体检」三级漏斗组织区域筛选分析。"
+            if mode == "region_scan"
+            else "以目标楼宇/园区载体为分析主体，覆盖基础参数、入驻结构、迁移年鉴与驻楼名录。"
+        ),
+    }
+
+    target_lbl = str(subject.get("target_name") or subject.get("match_raw") or "目标楼宇")
+    if mode == "region_scan":
+        metrics: List[Dict[str, Any]] = [
+            {"label": "区域在册载体总量", "value": f"{region_funnel['region_total']:,} 个", "hint": "目标区域同类型全部在册楼盘/园区总量"},
+            {"label": "优选去重载体名录", "value": f"{len(cand_table)} 个", "hint": f"覆盖 {len(dist_list)} 个区县 · 百企以上高密度载体 {scale_100} 个"},
+            {"label": "头部标杆深度体检", "value": f"{len(swept)} 栋", "hint": f"覆盖公开入驻 {total_ents:,} 家（实际办公 {total_off:,} 家）" if total_ents else "涵盖硬件参数、租户结构与迁移年鉴"},
+            {"label": "标杆载体科创密度", "value": f"高企 {total_ht} · 专精特新 {total_giant}", "hint": "头部深度体检载体榜单名企全量统计汇总"},
+            {"label": "已采驻楼扫楼名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
+            {"label": "主力锚定业态", "value": str(fkpis.get("anchor_industry") or "-"), "hint": f"行业 CR3：{fkpis.get('industry_cr3_pct') or '-'}"},
+        ]
+        if forensics.get("deep_probe_enabled"):
+            metrics.append({
+                "label": "L4 租户风控与标讯穿透",
+                "value": f"{fkpis.get('probed_tenants', 0)} 家",
+                "hint": f"风险预警 {fkpis.get('high_risk_tenants', 0)} 家 · 活跃标讯 {fkpis.get('active_bid_tenants', 0)} 家",
+            })
+        dist_preview = "、".join(f"{d['district']}({d['carrier_count']}个)" for d in dist_list[:4])
+        dist_clause = f"覆盖 {dist_preview} 等 {len(dist_list)} 个区县，" if dist_list else ""
+        top_swept_names = "、".join(str(b.get("estate_name") or "-") for b in swept[:4]) + (" 等" if len(swept) > 4 else "")
+        abstract = (
+            f"在「{target_lbl}」范围内共检索命中在册载体 {region_funnel['region_total']:,} 个，"
+            f"经多维抽样去重构建 {len(cand_table)} 个优选载体排行榜（{dist_clause}其中百企以上高密度载体 {scale_100} 个），"
+            f"并对排名领先的 {len(swept)} 大标杆载体（{top_swept_names}）开展硬件、租户结构、近 3 年迁移与风控全维深度体检，"
+            f"累计覆盖公开入驻企业 {total_ents:,} 家（实际办公 {total_off:,} 家），"
+            f"捕获高企 {total_ht} 家、专精特新/瞪羚 {total_giant} 家及跨城驻场企业 {onsite_n} 家。"
+        )
+    else:
+        metrics = [
+            {"label": "深度画像楼宇数", "value": f"{len(swept)} 栋", "hint": "涵盖硬件参数、租户结构与迁移年鉴"},
+            {"label": "累计入驻企业总数", "value": f"{total_ents:,} 家" if total_ents else "-", "hint": f"其中实际办公入驻 {total_off:,} 家" if total_off else "官方入驻类型统计"},
+            {"label": "高企 / 专精特新密度", "value": f"高企 {total_ht} · 专精特新 {total_giant}", "hint": "来自楼宇榜单名企分布全量统计"},
+            {"label": "已采驻楼扫楼名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
+            {"label": "主力锚定业态", "value": str(fkpis.get("anchor_industry") or "-"), "hint": f"行业 CR3：{fkpis.get('industry_cr3_pct') or '-'}"},
+        ]
+        if forensics.get("deep_probe_enabled"):
+            metrics.append({
+                "label": "L4 租户风控与标讯穿透",
+                "value": f"{fkpis.get('probed_tenants', 0)} 家",
+                "hint": f"风险预警 {fkpis.get('high_risk_tenants', 0)} 家 · 活跃标讯 {fkpis.get('active_bid_tenants', 0)} 家",
+            })
+        p_desc = "；".join(
+            f"「{p['building']}」定级 {p['prestige_tier']}（近3年：{p['yearbook_trend']}）"
+            for p in prestige[:3]
+        )
+        abstract = (
+            f"本报告围绕「{target_lbl}」开展空间与客群深度分析，"
+            f"共深度画像 {len(swept)} 栋目标楼宇/园区，累计覆盖公开入驻企业 {total_ents:,} 家（实际办公 {total_off:,} 家），"
+            f"捕获高企 {total_ht} 家、专精特新/瞪羚 {total_giant} 家及跨城驻场企业 {onsite_n} 家。"
+            + (f" 核心定级：{p_desc}。" if p_desc else "")
+        )
+    return core, metrics, abstract
+
+
+@paid_call_scope
+def build_building_mode_payload(
+    intent: Mapping[str, Any],
+    *,
+    page_size: int = 10,
+    max_pages: int = 1,
+    sweep_top: Optional[int] = None,
+    deep_probe: bool = True,
+    probe_top: int = 10,
+) -> Dict[str, Any]:
+    """End-to-end live MCP pipeline for building / building_compare / region_scan modes."""
+    from building_hygiene import clean_swept_buildings, summarize_hygiene
+    from building_forensics import build_building_forensics
+
+    mode = str(intent.get("mode") or "building")
+    page_size = min(max(page_size, 1), 10)
+    b_names = list(intent.get("buildings") or [])
+    b_ids = list(intent.get("building_ids") or [])
+    addr = intent.get("address")
+    ptype = intent.get("property_type")
+    reg_kw = intent.get("region_keyword")
+
+    resolved_targets: List[tuple[str, str, Dict[str, Any]]] = []
+    seen_eids: set[str] = set()
+    all_candidates: List[Dict[str, Any]] = []
+    total_dups_removed = 0
+    upstream_total: Optional[int] = None
+
+    if b_ids:
+        for eid in b_ids[:4]:
+            if eid not in seen_eids:
+                seen_eids.add(eid)
+                resolved_targets.append((eid, "用户显式指定楼宇ID", {"estateId": eid}))
+    elif mode in ("building", "building_compare"):
+        for nm in b_names[:4]:
+            cands, dups, up_tot = _search_building_candidates_live(
+                nm,
+                address=addr if mode == "building" else None,
+                property_type=ptype,
+                max_scan_pages=3,
+                page_size=10,
+            )
+            total_dups_removed += dups
+            if upstream_total is None:
+                upstream_total = up_tot
+            all_candidates.extend(cands[:6])
+            picked = next((c for c in cands if _text(c.get("estateId")).strip() not in seen_eids), None)
+            if picked:
+                eid = _text(picked.get("estateId")).strip()
+                seen_eids.add(eid)
+                resolved_targets.append((eid, f"楼宇检索匹配「{nm}」", picked))
+    else:
+        # region_scan: multi-channel regional recall + Top 6 flagship deep profiling by default
+        top_n = int(sweep_top) if sweep_top is not None else 6
+        cands, dups, up_tot = _discover_regional_carriers_live(
+            addr,
+            ptype,
+            keyword=reg_kw,
+            max_pages=max_pages,
+        )
+        total_dups_removed += dups
+        upstream_total = up_tot
+        all_candidates = list(cands)
+        for c in cands[: max(1, top_n)]:
+            eid = _text(c.get("estateId")).strip()
+            if eid and eid not in seen_eids:
+                seen_eids.add(eid)
+                resolved_targets.append((eid, f"区域筛选高规模Top载体（{addr or '全国'}）", c))
+
+    # Dedup all_candidates for clean display
+    all_candidates, extra_dups = _dedup_building_query_rows(all_candidates)
+    total_dups_removed += extra_dups
+
+    target_names_resolved = [
+        _text(h.get("estateName")) or eid for eid, _, h in resolved_targets
+    ]
+    if mode == "region_scan":
+        target_display = f"{addr or '全国'}·{ptype or reg_kw or '优质楼宇园区'}筛选"
+    elif len(target_names_resolved) >= 2:
+        target_display = " vs ".join(target_names_resolved[:3])
+    elif target_names_resolved:
+        target_display = target_names_resolved[0]
+    else:
+        target_display = str(intent.get("raw_query") or "目标楼宇")
+
+    subject: Dict[str, Any] = {
+        "enterprise": None,
+        "target_name": target_display,
+        "matchKeyword": target_display,
+        "keywordType": "estateId" if b_ids else "buildingName",
+        "match_raw": str(intent.get("raw_query") or target_display),
+        "resolved": bool(resolved_targets),
+        "resolve_reason": str(intent.get("reason") or ""),
+        "analysis_mode": mode,
+        "mode_label": MODE_LABELS.get(mode, "楼宇深度分析模式"),
+        "intent_reason": str(intent.get("reason") or ""),
+        "building_query_scope": mode,
+    }
+
+    if not resolved_targets:
+        subject["blocked_reason"] = f"未在楼宇大数据中检索到匹配「{target_display}」的楼宇/园区记录"
+        hyg = summarize_hygiene([])
+        return {
+            "report_type": REPORT_TYPE,
+            "title": f"{target_display} · {MODE_LABELS.get(mode, '楼宇分析报告')}",
+            "banner": REPORT_BANNER,
+            "subject": subject,
+            "abstract": f"未检索到与「{target_display}」匹配的楼宇/园区载体，建议核对楼宇名称或补充所在城市重试。",
+            "summary": f"未检索到与「{target_display}」匹配的楼宇/园区载体。",
+            "executive_summary": [subject["blocked_reason"]],
+            "metrics": [],
+            "caliber": build_caliber(subject),
+            "core_analysis": {"sections": [], "analysis_mode": mode},
+            "representative_records": [],
+            "insights": [],
+            "data_source": {
+                "mcp_server": "building-mcp-server",
+                "products": _requested_product_rows(subject),
+                "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+                "dry_run": False,
+                "blocked_reason": subject["blocked_reason"],
+                "data_hygiene": hyg,
+                "enabled_modules": {"analysis_mode": mode, "sweep_enabled": True, "deep_probe_enabled": False, "affiliate_expand_enabled": False},
+                "quality_report": {"total_sections": 0, "populated_sections": 0, "empty_sections": 0, "coverage_pct": 0},
+            },
+        }
+
+    raw_swept = _sweep_explicit_buildings(resolved_targets, page_size=page_size, max_pages=max_pages, subject=subject)
+    # Refresh target_display with exact basic_info names when estateId was passed
+    if b_ids and raw_swept:
+        resolved_nms = [_text(x.get("estateName")) for x in raw_swept if _text(x.get("estateName"))]
+        if resolved_nms:
+            subject["target_name"] = " vs ".join(resolved_nms[:3]) if len(resolved_nms) >= 2 else resolved_nms[0]
+            subject["matchKeyword"] = subject["target_name"]
+
+    swept_clean, sw_auds = clean_swept_buildings(raw_swept)
+    data_hygiene = summarize_hygiene(sw_auds)
+    if total_dups_removed > 0:
+        data_hygiene["dedup_removed"] = int(data_hygiene.get("dedup_removed") or 0) + total_dups_removed
+        data_hygiene.setdefault("findings_and_actions", []).insert(0, {
+            "问题类型": "楼宇检索同 ID 重复记录去重",
+            "发现情况": f"上游楼宇检索接口对同一 estateId 存在 {total_dups_removed} 条重复返回记录。",
+            "处理方式": "已按 estateId 自动去重归并，保留入驻企业数最完整的楼宇主体记录进入深度画像。",
+        })
+
+    stub_payload = {"subject": subject, "core_analysis": {}, "data_source": {"dry_run": False}}
+    sweep_model = build_building_sweep_model(
+        stub_payload,
+        swept_buildings=swept_clean,
+        offsite_raw=None,
+        relocation_raw=None,
+        dry_run=False,
+        analysis_mode=mode,
+    )
+
+    probe_result: Optional[Dict[str, Any]] = None
+    if deep_probe and probe_top > 0:
+        from building_cross_probe import probe_resident_tenants
+        probe_result = probe_resident_tenants(
+            sweep_model.get("resident_enterprises") or [],
+            "",
+            max_entities=probe_top,
+            affiliate_map={},
+        )
+
+    forensics = build_building_forensics(
+        sweep_model,
+        probe_result=probe_result,
+        affiliate_expansion=None,
+        sweep_enabled=True,
+        deep_probe_enabled=bool(deep_probe),
+        dry_run=False,
+        analysis_mode=mode,
+    )
+
+    core, metrics, abstract = _build_building_mode_core_and_metrics(
+        subject, sweep_model, forensics, all_candidates, upstream_candidate_total=upstream_total,
+    )
+    quality = _quality_report(core)
+    rep_records = [
+        {
+            "企业名称": r.get("enterprise", "-"),
+            "所在楼宇": r.get("building_name", "-"),
+            "入驻分类": r.get("settle_class", "-"),
+            "驻场城市": r.get("office_city", "-"),
+            "注册城市": r.get("reg_city", "-"),
+        }
+        for r in (sweep_model.get("resident_enterprises") or [])[:20]
+    ]
+    report: Dict[str, Any] = {
+        "report_type": REPORT_TYPE,
+        "title": f"{subject['target_name']} · {MODE_LABELS.get(mode, '楼宇深度分析报告')}",
+        "banner": REPORT_BANNER,
+        "subject": subject,
+        "abstract": abstract,
+        "summary": abstract,
+        "executive_summary": [abstract[:140]],
+        "metrics": metrics,
+        "caliber": build_caliber(subject),
+        "core_analysis": core,
+        "representative_records": rep_records,
+        "insights": [],
+        "data_source": {
+            "mcp_server": "building-mcp-server",
+            "products": _requested_product_rows(subject),
+            "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "dry_run": False,
+            "tool_errors": [],
+            "data_hygiene": data_hygiene,
+            "enabled_modules": {
+                "analysis_mode": mode,
+                "sweep_enabled": True,
+                "deep_probe_enabled": bool(deep_probe),
+                "affiliate_expand_enabled": False,
+            },
+            "quality_report": quality,
+        },
+    }
+    return synthesize_building_conclusions(report)
+
+
+def build_building_dry_run_payload(
+    intent: Mapping[str, Any],
+    *,
+    deep_probe: bool = True,
+) -> Dict[str, Any]:
+    """Offline deterministic dry-run skeleton for building / building_compare / region_scan modes."""
+    from building_hygiene import summarize_hygiene
+    from building_forensics import build_building_forensics
+
+    mode = str(intent.get("mode") or "building")
+    b_names = list(intent.get("buildings") or [])
+    if mode == "region_scan":
+        target_display = f"{intent.get('address') or '广东省,深圳市'}·{intent.get('property_type') or '产业园'}筛选"
+    elif len(b_names) >= 2:
+        target_display = " vs ".join(b_names[:3])
+    elif b_names:
+        target_display = b_names[0]
+    else:
+        target_display = str(intent.get("raw_query") or "示例科技生态园")
+
+    subject: Dict[str, Any] = {
+        "enterprise": None,
+        "target_name": target_display,
+        "matchKeyword": target_display,
+        "keywordType": "buildingName",
+        "match_raw": str(intent.get("raw_query") or target_display),
+        "resolved": True,
+        "resolve_reason": str(intent.get("reason") or "样例演练"),
+        "analysis_mode": mode,
+        "mode_label": MODE_LABELS.get(mode, "楼宇深度分析模式"),
+        "intent_reason": str(intent.get("reason") or ""),
+        "building_query_scope": mode,
+    }
+    stub_payload = {"subject": subject, "core_analysis": {}, "data_source": {"dry_run": True}}
+    sweep_model = build_building_sweep_model(stub_payload, swept_buildings=None, dry_run=True, analysis_mode=mode)
+    # In single-building dry-run, focus on primary building; in compare/region keep both!
+    if mode == "building" and len(sweep_model.get("swept_buildings") or []) > 1:
+        b0 = sweep_model["swept_buildings"][0]
+        if b_names:
+            b0 = {**b0, "estate_name": b_names[0]}
+        sweep_model["swept_buildings"] = [b0]
+        sweep_model["resident_enterprises"] = [
+            {**r, "building_name": b0["estate_name"]}
+            for r in (sweep_model.get("resident_enterprises") or [])[:4]
+        ]
+        sweep_model["kpis"]["swept_building_count"] = 1
+        sweep_model["kpis"]["swept_resident_count"] = len(sweep_model["resident_enterprises"])
+
+    forensics = build_building_forensics(
+        sweep_model,
+        affiliate_expansion=None,
+        sweep_enabled=True,
+        deep_probe_enabled=bool(deep_probe),
+        dry_run=True,
+        analysis_mode=mode,
+    )
+    cand_rows = [
+        {
+            "estateId": b.get("estate_id"),
+            "estateName": b.get("estate_name"),
+            "estatePropertyType": b.get("property_type"),
+            "estateAddress": b.get("address"),
+            "estateEnterpriseCount": b.get("total_enterprises"),
+        }
+        for b in (sweep_model.get("swept_buildings") or [])
+    ]
+    dry_upstream_tot: Optional[int] = None
+    if mode == "region_scan":
+        dry_upstream_tot = 1280
+        cand_rows.extend([
+            {
+                "estateId": "SAMPLE-ESTATE-003",
+                "estateName": "示例高新软件产业园",
+                "estatePropertyType": intent.get("property_type") or "产业园",
+                "estateAddress": {"province": "广东省", "city": "深圳市", "district": "南山区", "value": "广东省深圳市南山区高新南九道18号（样例）"},
+                "estateEnterpriseCount": 620,
+            },
+            {
+                "estateId": "SAMPLE-ESTATE-004",
+                "estateName": "示例福田新一代信息技术产业园",
+                "estatePropertyType": intent.get("property_type") or "产业园",
+                "estateAddress": {"province": "广东省", "city": "深圳市", "district": "福田区", "value": "广东省深圳市福田区梅林街道中康路（样例）"},
+                "estateEnterpriseCount": 410,
+            },
+            {
+                "estateId": "SAMPLE-ESTATE-005",
+                "estateName": "示例宝安智能制造科技园",
+                "estatePropertyType": intent.get("property_type") or "产业园",
+                "estateAddress": {"province": "广东省", "city": "深圳市", "district": "宝安区", "value": "广东省深圳市宝安区新安街道创业二路（样例）"},
+                "estateEnterpriseCount": 265,
+            },
+            {
+                "estateId": "SAMPLE-ESTATE-006",
+                "estateName": "示例龙岗大运数字创新园",
+                "estatePropertyType": intent.get("property_type") or "产业园",
+                "estateAddress": {"province": "广东省", "city": "深圳市", "district": "龙岗区", "value": "广东省深圳市龙岗区龙城街道青春路（样例）"},
+                "estateEnterpriseCount": 148,
+            },
+        ])
+        cand_rows.sort(key=lambda r: (-(_int(r.get("estateEnterpriseCount")) or 0), _text(r.get("estateName"))))
+    core, metrics, abstract = _build_building_mode_core_and_metrics(
+        subject, sweep_model, forensics, cand_rows, upstream_candidate_total=dry_upstream_tot,
+    )
+    data_hygiene = summarize_hygiene([])
+    report: Dict[str, Any] = {
+        "report_type": REPORT_TYPE,
+        "title": f"{target_display} · {MODE_LABELS.get(mode, '楼宇深度分析报告')}",
+        "banner": REPORT_BANNER,
+        "subject": subject,
+        "abstract": abstract,
+        "summary": abstract,
+        "executive_summary": [abstract[:140]],
+        "metrics": metrics,
+        "caliber": build_caliber(subject),
+        "core_analysis": core,
+        "representative_records": [],
+        "insights": [],
+        "data_source": {
+            "mcp_server": "building-mcp-server",
+            "products": _requested_product_rows(subject),
+            "generated_at": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "dry_run": True,
+            "tool_errors": [],
+            "data_hygiene": data_hygiene,
+            "enabled_modules": {
+                "analysis_mode": mode,
+                "sweep_enabled": True,
+                "deep_probe_enabled": bool(deep_probe),
+                "affiliate_expand_enabled": False,
+            },
+            "quality_report": _quality_report(core),
+        },
     }
     return synthesize_building_conclusions(report)
 
@@ -1252,16 +2207,22 @@ def build_payload(
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Compose a building big-data report via the building MCP.")
-    parser.add_argument("--enterprise", required=True, help="企业全称或关键词（关键词将自动模糊补全）")
-    parser.add_argument("--keyword-type", default="name", help="主体类型：name/nameId/regNumber/socialCreditCode")
-    parser.add_argument("--address", default=None, help="可选地区筛选（省/市，英文逗号分隔，如 广东省,广州市）")
-    parser.add_argument("--property-type", default=None, help="可选楼宇类型（写字楼/产业园/综合体/公寓酒店/展会中心）")
-    parser.add_argument("--building-id", default=None, help="显式指定扫楼目标楼宇 ID（estateId）")
-    parser.add_argument("--sweep-top", type=int, default=2, help="对明确关联楼宇执行深度扫楼画像的数量上限，默认 2")
-    parser.add_argument("--no-sweep", action="store_true", help="禁用扫楼与异地/搬迁扩展工具探测，交付物彻底隐藏扫楼板块")
-    parser.add_argument("--probe-top", type=int, default=10, help="L4 跨风险/标讯 MCP 穿透重点驻楼企业上限（默认 10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="关闭 L4 跨 MCP 驻楼企业风控与标讯穿透，交付物彻底隐藏 L4 板块")
+    parser = argparse.ArgumentParser(
+        description="Compose a building/enterprise spatial intelligence report via building-mcp-server (auto-detects Enterprise / Single Building / Multi-Building Compare / Region Scan modes)."
+    )
+    parser.add_argument("--query", default=None, help="客户原始需求或分析对象（自动识别切换：企业网点 / 单楼宇深挖 / 多楼宇对比 / 区域园区筛选）")
+    parser.add_argument("--enterprise", default=None, help="显式指定企业全称或关键词（进入企业网点与全资穿透模式）")
+    parser.add_argument("--building", default=None, help="显式指定单栋或多栋楼宇/园区名称（逗号或 vs 分隔自动进入横向对标）")
+    parser.add_argument("--keyword-type", default="name", help="企业主体类型：name/nameId/regNumber/socialCreditCode")
+    parser.add_argument("--address", default=None, help="地区筛选（支持省市名称或逗号分隔，如 广东省,深圳市 或 北京）")
+    parser.add_argument("--property-type", default=None, help="楼宇类型（写字楼/产业园/综合体/公寓酒店/展会中心）")
+    parser.add_argument("--building-id", default=None, help="显式指定楼宇 ID（estateId；无 --enterprise 时直接进入楼宇模式，支持逗号分隔多楼）")
+    parser.add_argument("--sweep-top", type=int, default=None, help="深度画像楼宇数量上限（企业模式默认 2，区域扫描模式默认 6）")
+    parser.add_argument("--no-sweep", action="store_true", help="企业模式下禁用扫楼与异地/搬迁扩展工具探测，交付物彻底隐藏扫楼板块")
+    parser.add_argument("--probe-top", type=int, default=10, help="L4 单MCP内化风控/标讯穿透重点驻楼企业上限（默认 10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭 L4 驻楼企业风控与标讯穿透，交付物彻底隐藏 L4 板块")
+    parser.add_argument("--affiliate-top", type=int, default=None, help="全资运营子公司空间穿透数量上限（默认自适应：母体<15条查6家，≥15条查4家）")
+    parser.add_argument("--no-affiliate-expand", action="store_true", help="关闭全资运营子公司网点穿透扩展，交付物彻底隐藏全资子公司穿透板块")
     parser.add_argument("--page-size", type=int, default=10, help="明细分页大小（最多 10）")
     parser.add_argument("--max-pages", type=int, default=1, help="规划的明细付费调用页数上限，默认1；先按 total 估算，只有必要且已授权时提高")
     parser.add_argument("--dry-run", action="store_true", help="不调用真实 MCP，使用样例数据组装报告骨架")
@@ -1274,30 +2235,76 @@ def main() -> None:
     if args.max_pages is not None and args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
 
+    try:
+        intent = infer_analysis_intent(
+            query=args.query,
+            enterprise=args.enterprise,
+            building=args.building,
+            building_id=args.building_id,
+            address=args.address,
+            property_type=args.property_type,
+        )
+    except ValueError as exc:
+        raise SystemExit(str(exc))
+
     sweep_on = not args.no_sweep
     deep_on = not args.no_deep_probe
+    aff_on = not args.no_affiliate_expand
+    mode = intent["mode"]
 
-    if args.dry_run:
-        payload = build_dry_run_payload(
-            args.enterprise,
-            args.keyword_type,
-            enable_sweep=sweep_on,
-            deep_probe=deep_on,
-        )
+    # Live disambiguation for ambiguous short queries without suffixes (e.g. "张江高科" / "国贸")
+    if not args.dry_run and mode == "enterprise" and intent.get("ambiguous_fallback") and intent.get("enterprise"):
+        ent_try = resolve_enterprise_name(intent["enterprise"])
+        if not ent_try.get("resolved"):
+            b_cands, _, _ = _search_building_candidates_live(intent["enterprise"], address=intent.get("address"), max_scan_pages=1, page_size=5)
+            if b_cands and (_int(b_cands[0].get("estateEnterpriseCount")) or 0) >= 15:
+                mode = "building"
+                intent["mode"] = "building"
+                intent["mode_label"] = MODE_LABELS["building"]
+                intent["buildings"] = [intent["enterprise"]]
+                intent["enterprise"] = None
+                intent["reason"] = f"企业全称未唯一解析，自动改道命中楼宇载体「{b_cands[0].get('estateName')}」（入驻 {b_cands[0].get('estateEnterpriseCount')} 家）"
+
+    if mode in ("building", "building_compare", "region_scan"):
+        if args.dry_run:
+            payload = build_building_dry_run_payload(intent, deep_probe=deep_on)
+        else:
+            payload = build_building_mode_payload(
+                intent,
+                page_size=args.page_size,
+                max_pages=args.max_pages,
+                sweep_top=args.sweep_top,
+                deep_probe=deep_on,
+                probe_top=max(0, int(args.probe_top)),
+            )
     else:
-        payload = build_payload(
-            args.enterprise,
-            args.keyword_type,
-            args.address,
-            args.page_size,
-            args.property_type,
-            args.max_pages,
-            building_id=args.building_id,
-            sweep_top=args.sweep_top,
-            enable_sweep=sweep_on,
-            deep_probe=deep_on,
-            probe_top=max(0, int(args.probe_top)),
-        )
+        ent_target = intent["enterprise"] or ""
+        b_id_single = intent["building_ids"][0] if intent["building_ids"] else None
+        if args.dry_run:
+            payload = build_dry_run_payload(
+                ent_target,
+                args.keyword_type,
+                enable_sweep=sweep_on,
+                deep_probe=deep_on,
+                affiliate_expand=aff_on,
+            )
+        else:
+            payload = build_payload(
+                ent_target,
+                args.keyword_type,
+                intent.get("address"),
+                args.page_size,
+                intent.get("property_type"),
+                args.max_pages,
+                building_id=b_id_single,
+                sweep_top=int(args.sweep_top) if args.sweep_top is not None else 2,
+                enable_sweep=sweep_on,
+                deep_probe=deep_on,
+                probe_top=max(0, int(args.probe_top)),
+                affiliate_expand=aff_on,
+                affiliate_top=args.affiliate_top,
+            )
+        payload.setdefault("subject", {})["intent_reason"] = intent.get("reason", "")
 
     payload = prepare_draft(payload)
 
@@ -1323,8 +2330,8 @@ def main() -> None:
         base_out.parent.mkdir(parents=True, exist_ok=True)
         html_path = base_out.with_suffix(".html") if base_out.suffix.lower() not in (".html", ".htm") else base_out
         md_path = html_path.with_suffix(".md")
-        html_path.write_text(render_html(payload), encoding="utf-8")
-        md_path.write_text(render_markdown(payload), encoding="utf-8")
+        pass  # V2: flagship HTML emitted by build_deliverables.py
+        pass  # V2: IM brief emitted by build_deliverables.py
         if args.pdf_output:
             pdf_path = pathlib.Path(args.pdf_output).expanduser()
             pdf_path.parent.mkdir(parents=True, exist_ok=True)
