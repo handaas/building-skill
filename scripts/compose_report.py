@@ -89,15 +89,15 @@ def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> Lis
     raw_label = str(subject.get("enterprise") or subject.get("target_name") or subject.get("matchKeyword") or subject.get("match_raw") or "目标分析")
     safe_name = _safe_filename(raw_label)
     if is_building_mode:
-        hud_path = out_dir / f"楼宇资产与扫楼作战大屏_{safe_name}.html"
-        xlsx_path = out_dir / f"楼宇资产与扫楼台账_{safe_name}.xlsx"
-        hud_title = "楼宇资产深度体检与扫楼作战大屏"
-        xlsx_title = "楼宇资产体检与扫楼作战台账"
+        hud_path = out_dir / f"楼宇资产与园区走访看板_{safe_name}.html"
+        xlsx_path = out_dir / f"楼宇资产与园区走访台账_{safe_name}.xlsx"
+        hud_title = "楼宇资产深度体检与园区走访看板"
+        xlsx_title = "楼宇资产体检与园区走访台账"
     else:
-        hud_path = out_dir / f"办公网点与扫楼作战大屏_{safe_name}.html"
-        xlsx_path = out_dir / f"客户走访与写字楼扫楼名录_{safe_name}.xlsx"
-        hud_title = "办公网点与扫楼作战大屏"
-        xlsx_title = "客户走访与写字楼扫楼名录"
+        hud_path = out_dir / f"办公网点与园区走访看板_{safe_name}.html"
+        xlsx_path = out_dir / f"客户走访与写字楼驻楼名录_{safe_name}.xlsx"
+        hud_title = "办公网点与园区走访看板"
+        xlsx_title = "客户走访与写字楼驻楼名录"
     hud_path.write_text(render_sweep_hud_html(payload), encoding="utf-8")
     build_building_workbook(payload, xlsx_path)
     deliverables = [
@@ -317,7 +317,7 @@ def build_caliber(subject: Mapping[str, Any]) -> Dict[str, Any]:
             "match_type": match_type_map.get(mode, "按目标楼宇/园区载体直接穿透"),
             "data_scope": "、".join(products),
             "products": products,
-            "limit": "楼宇基础参数、统计分布、历年迁入迁出与驻楼名录均来自公开商业载体大数据，驻楼明细按分页预算覆盖近期高关联样本，实地招商/扫楼建议结合现场核验。",
+            "limit": "楼宇基础参数、统计分布、历年迁入迁出与驻楼名录均来自公开商业载体大数据，驻楼明细按分页预算覆盖近期高关联样本，实地招商/园区走访建议结合现场核验。",
         }
     kw_labels = {"name": "企业名称", "socialCreditCode": "统一社会信用代码", "regNumber": "注册号", "nameId": "企业ID"}
     kw_cn = kw_labels.get(str(subject.get("keywordType") or "name"), str(subject.get("keywordType") or "企业名称"))
@@ -612,7 +612,7 @@ def build_core_analysis(details: Any, stats: Any, building: Any, *, filtered: bo
 
     sections = [
         {"key": "office_details", "title": "办公地址详情", "kind": "table",
-         "note": f"展示 {len(detail_rows)} 条办公地址记录" + (f"；上游总量 {_safe_total(details)}" if _safe_total(details) is not None else "；上游未返回总量"),
+         "note": f"展示 {len(detail_rows)} 条办公地址记录" + (f"；公开记录总量 {_safe_total(details)}" if _safe_total(details) is not None else "；公开记录未返回总量"),
          "columns": [("办公地址", "办公地址"), ("所在城市", "所在城市"), ("所在区域", "所在区域"), ("所在楼宇", "所在楼宇"), ("楼宇ID", "楼宇ID"), ("入驻方式", "入驻方式"), ("地址来源", "地址来源")]},
         {"key": "office_province", "title": "办公地址省份分布", "kind": "bar",
          "note": "按办公地址所在省份聚合办公点数量",
@@ -628,7 +628,7 @@ def build_core_analysis(details: Any, stats: Any, building: Any, *, filtered: bo
          "chart": {"name": "地址来源", "value": "数量"},
          "columns": [("地址来源", "地址来源"), ("数量", "数量")]},
         {"key": "building_query", "title": "独立楼宇筛选明细" if market_building_query else "明确ID关联楼宇明细", "kind": "table",
-         "note": ("独立地区/类型筛选，不代表与查询企业关联；" if market_building_query else "仅由办公地址明细明确返回的楼宇ID关联；") + f"展示 {len(building_rows)} 个楼盘" + (f"；上游总量 {_safe_total(building)}" if _safe_total(building) is not None else "；上游未返回总量"),
+         "note": ("独立地区/类型筛选，不代表与查询企业关联；" if market_building_query else "仅由办公地址明细明确返回的楼宇ID关联；") + f"展示 {len(building_rows)} 个楼盘" + (f"；公开记录总量 {_safe_total(building)}" if _safe_total(building) is not None else "；公开记录未返回总量"),
          "columns": [("楼宇名称", "楼宇名称"), ("楼宇ID", "楼宇ID"), ("楼宇类型", "楼宇类型"), ("楼宇地址", "楼宇地址"), ("入驻企业数", "入驻企业数"), ("关联依据", "关联依据")]},
         {"key": "building_type", "title": "楼宇类型分布", "kind": "bar", "note": "按楼宇类型聚合命中楼盘数量",
          "chart": {"name": "楼宇类型", "value": "数量", "orient": "h"},
@@ -1754,7 +1754,7 @@ def _build_building_mode_core_and_metrics(
             {"key": "building_prestige", "title": "头部标杆载体含金量、名企密度与近 3 年景气度", "kind": "table"},
             {"key": "building_industries", "title": "驻楼行业集群与锚定业态分布", "kind": "bar"},
             {"key": "building_yearbook", "title": "标杆载体历年企业迁入/迁出年鉴", "kind": "line"},
-            {"key": "resident_directory", "title": "驻楼企业扫楼作战名录", "kind": "table"},
+            {"key": "resident_directory", "title": "驻楼企业走访名录", "kind": "table"},
         ]
     else:
         sections = [
@@ -1762,7 +1762,7 @@ def _build_building_mode_core_and_metrics(
             {"key": "building_prestige", "title": "楼宇含金量、榜单名企密度与近 3 年景气度", "kind": "table"},
             {"key": "building_industries", "title": "驻楼行业集群与锚定业态分布", "kind": "bar"},
             {"key": "building_yearbook", "title": "楼宇历年企业迁入/迁出年鉴", "kind": "line"},
-            {"key": "resident_directory", "title": "驻楼企业扫楼作战名录", "kind": "table"},
+            {"key": "resident_directory", "title": "驻楼企业走访名录", "kind": "table"},
         ]
         if mode == "building_compare" or len(cand_table) > 1:
             sections.append({"key": "building_query", "title": "同区域/候选楼宇载体清单", "kind": "table"})
@@ -1799,12 +1799,12 @@ def _build_building_mode_core_and_metrics(
             {"label": "优选去重载体名录", "value": f"{len(cand_table)} 个", "hint": f"覆盖 {len(dist_list)} 个区县 · 百企以上高密度载体 {scale_100} 个"},
             {"label": "头部标杆深度体检", "value": f"{len(swept)} 栋", "hint": f"覆盖公开入驻 {total_ents:,} 家（实际办公 {total_off:,} 家）" if total_ents else "涵盖硬件参数、租户结构与迁移年鉴"},
             {"label": "标杆载体科创密度", "value": f"高企 {total_ht} · 专精特新 {total_giant}", "hint": "头部深度体检载体榜单名企全量统计汇总"},
-            {"label": "已采驻楼扫楼名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
+            {"label": "已采驻楼走访名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
             {"label": "主力锚定业态", "value": str(fkpis.get("anchor_industry") or "-"), "hint": f"行业 CR3：{fkpis.get('industry_cr3_pct') or '-'}"},
         ]
         if forensics.get("deep_probe_enabled"):
             metrics.append({
-                "label": "L4 租户风控与标讯穿透",
+                "label": "驻楼租户风控与标讯核查",
                 "value": f"{fkpis.get('probed_tenants', 0)} 家",
                 "hint": f"风险预警 {fkpis.get('high_risk_tenants', 0)} 家 · 活跃标讯 {fkpis.get('active_bid_tenants', 0)} 家",
             })
@@ -1823,12 +1823,12 @@ def _build_building_mode_core_and_metrics(
             {"label": "深度画像楼宇数", "value": f"{len(swept)} 栋", "hint": "涵盖硬件参数、租户结构与迁移年鉴"},
             {"label": "累计入驻企业总数", "value": f"{total_ents:,} 家" if total_ents else "-", "hint": f"其中实际办公入驻 {total_off:,} 家" if total_off else "官方入驻类型统计"},
             {"label": "高企 / 专精特新密度", "value": f"高企 {total_ht} · 专精特新 {total_giant}", "hint": "来自楼宇榜单名企分布全量统计"},
-            {"label": "已采驻楼扫楼名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
+            {"label": "已采驻楼走访名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
             {"label": "主力锚定业态", "value": str(fkpis.get("anchor_industry") or "-"), "hint": f"行业 CR3：{fkpis.get('industry_cr3_pct') or '-'}"},
         ]
         if forensics.get("deep_probe_enabled"):
             metrics.append({
-                "label": "L4 租户风控与标讯穿透",
+                "label": "驻楼租户风控与标讯核查",
                 "value": f"{fkpis.get('probed_tenants', 0)} 家",
                 "hint": f"风险预警 {fkpis.get('high_risk_tenants', 0)} 家 · 活跃标讯 {fkpis.get('active_bid_tenants', 0)} 家",
             })
@@ -2218,9 +2218,9 @@ def main() -> None:
     parser.add_argument("--property-type", default=None, help="楼宇类型（写字楼/产业园/综合体/公寓酒店/展会中心）")
     parser.add_argument("--building-id", default=None, help="显式指定楼宇 ID（estateId；无 --enterprise 时直接进入楼宇模式，支持逗号分隔多楼）")
     parser.add_argument("--sweep-top", type=int, default=None, help="深度画像楼宇数量上限（企业模式默认 2，区域扫描模式默认 6）")
-    parser.add_argument("--no-sweep", action="store_true", help="企业模式下禁用扫楼与异地/搬迁扩展工具探测，交付物彻底隐藏扫楼板块")
-    parser.add_argument("--probe-top", type=int, default=10, help="L4 单MCP内化风控/标讯穿透重点驻楼企业上限（默认 10）")
-    parser.add_argument("--no-deep-probe", action="store_true", help="关闭 L4 驻楼企业风控与标讯穿透，交付物彻底隐藏 L4 板块")
+    parser.add_argument("--no-sweep", action="store_true", help="企业模式下禁用园区走访与异地/搬迁扩展核查，交付物自动省略对应板块")
+    parser.add_argument("--probe-top", type=int, default=10, help="重点驻楼企业风控与标讯核查上限（默认 10）")
+    parser.add_argument("--no-deep-probe", action="store_true", help="关闭驻楼企业风控与标讯核查，交付物自动省略对应板块")
     parser.add_argument("--affiliate-top", type=int, default=None, help="全资运营子公司空间穿透数量上限（默认自适应：母体<15条查6家，≥15条查4家）")
     parser.add_argument("--no-affiliate-expand", action="store_true", help="关闭全资运营子公司网点穿透扩展，交付物彻底隐藏全资子公司穿透板块")
     parser.add_argument("--page-size", type=int, default=10, help="明细分页大小（最多 10）")
@@ -2229,7 +2229,7 @@ def main() -> None:
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
     parser.add_argument("--pdf-output", help="额外输出 PDF 报告（.pdf）；需要 Playwright + Chromium")
-    parser.add_argument("--no-deliverables", action="store_true", help="跳过 GIS/HUD 扫楼作战大屏 HTML 与走访名录 Excel")
+    parser.add_argument("--no-deliverables", action="store_true", help="跳过空间分布看板 HTML 与走访名录 Excel")
     args = parser.parse_args()
 
     if args.max_pages is not None and args.max_pages < 1:

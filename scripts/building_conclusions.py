@@ -113,7 +113,7 @@ def _detail_conf(sample_n: int, gate: Mapping[str, Any], *, is_stats: bool = Fal
         return f"中置信(样本{sample_n}条)", 0.85
     if trunc and sample_n > 0:
         lbl, f, t = trunc[0]
-        return f"样本观察({f}/{t}条，建议--max-pages 5)", 0.68
+        return f"样本观察({f}/{t}条，可扩样复核)", 0.68
     if sample_n > 0:
         return f"样本观察(样本{sample_n}条)", 0.72
     return "线索观察(待补采)", 0.60
@@ -216,7 +216,7 @@ def _apply_conclusions(
             extra_bits.append(consolidated_limit_note)
         if gate["small_truncated"]:
             lbl, f, t = gate["truncated"][0]
-            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计请使用 --max-pages 5 或更高预算。"
+            gate_txt = f"采样边界提示：{lbl}当前仅采集 {f}/{t} 条，明细级规律标注为「样本观察」，如需全量统计可扩大分页采样范围复核。"
             if "采样边界提示" not in str(caliber.get("limit") or ""):
                 extra_bits.append(gate_txt)
         if extra_bits:
@@ -239,10 +239,10 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
     if not is_building_mode and n > 0:
         conf, cs = _detail_conf(n, gate)
         out.append(_mk(
-            "核心发现", conf, cs, "L3办公网点与空间布局",
+            "核心发现", conf, cs, "办公网点与空间布局",
             f"采集清洗企业办公/楼宇线索 {n} 条，识别关联同址/同园群组 {len(f.get('sibling_clusters') or [])} 组、空置/搬迁预警 {len(f.get('vacancy_and_risk') or [])} 项",
             "严格基于公开办公地址与楼宇入驻记录，不推定房产所有权",
-            "通过空间扫楼大屏规划线下拜访路线，并在拜访前电话核实前台实际驻场状态",
+            "通过空间分布看板规划线下拜访路线，并在拜访前电话核实前台实际驻场状态",
         ))
     # Regional 3-tier funnel lead finding (region_scan)
     rf = core.get("region_funnel") if isinstance(core.get("region_funnel"), Mapping) else {}
@@ -264,7 +264,7 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
             "高置信(全量统计)", 0.97, "区域载体三级漏斗与区县集聚格局",
             f"目标区域在册载体总量达 {reg_tot:,} 个，多维去重构建 {cand_n} 个优选高规模载体榜（覆盖 {dist_txt}，其中百企以上载体 {scale_100} 个），并完成前 {swept_n} 大标杆载体全维深度体检",
             f"优选榜头部载体：{top5_txt}",
-            f"建议按区县与百企规模梯度规划扫楼路线，优先进驻前 {swept_n} 大深度体检园区开展集中陌拜，其余 {rem_n} 个优选候选载体按区县排期梯次跟进",
+            f"建议按区县与百企规模梯度规划走访路线，优先进驻前 {swept_n} 大深度体检园区开展集中陌拜，其余 {rem_n} 个优选候选载体按区县排期梯次跟进",
         ))
 
     # Multi-building horizontal comparison lead finding (building_compare / region_scan)
@@ -286,7 +286,7 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         v0 = vr[0]
         v_ev = f"实际办公占比 {v0.get('actual_office_ratio', '-')}；{v0.get('abnormal_or_inactive_hint', '-')}；{v0.get('yearbook_net_flow', '-')}"
         out.append(_mk(
-            "中关注", conf, cs, "L3楼宇空置与存续健康预警",
+            "中关注", conf, cs, "楼宇空置与存续健康预警",
             f"检出 {len(vr)} 栋载体存在空置/异常或净流出关注（首项：「{v0.get('building') or '-'}」定级 {v0.get('risk_level')}）",
             v_ev,
             "核查楼宇空置率、租户结构与周边竞争载体分流趋势，招商侧可定向触达外溢客群，选址侧需核验物业运营稳定性",
@@ -329,7 +329,7 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
                 "核心发现", "高置信(全量统计)", 0.90, "商办楼宇含金量与名企密度",
                 f"「{bp.get('building')}」定级 {bp.get('prestige_tier')}（{bp.get('elite_summary')}），高资本租户占比 {bp.get('high_capital_ratio')}、成熟租户占比 {bp.get('mature_tenant_ratio')}",
                 f"近3年趋势：{bp.get('yearbook_trend')}（{bp.get('yearbook_series')}）",
-                "适合作为高密度大客户集中扫楼与标杆商办选址重点载体",
+                "适合作为高密度大客户集中走访与标杆商办选址重点载体",
             ))
 
     partners = list(f.get("onsite_ecosystem_partners") or [])
@@ -370,15 +370,15 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         conf, cs = _detail_conf(len(tp), gate, is_l4=True)
         if is_building_mode:
             out.append(_mk(
-                "中关注" if risky else "核心发现", conf, cs, "L4驻楼租户违约风控与标讯穿透",
+                "中关注" if risky else "核心发现", conf, cs, "驻楼租户违约风控与标讯核查",
                 f"对目标楼宇重点实驻租户穿透 {len(tp)} 家：检出司法红线预警 {len(risky)} 家、无红线招投标高活租户 {len(active_bid)} 家",
                 "交叉核验楼内实驻企业公开司法风险与招采活跃度",
-                "招商运营侧应对红线租户提前核查履约续租风险；B2B 扫楼侧优先上门拜访无红线且招采活跃的高潜客户",
+                "招商运营侧应对红线租户提前核查履约续租风险；B2B 客户走访优先上门拜访无红线且招采活跃的高潜客户",
             ))
         else:
             aff_note = f"（已自动识别隔离 {len(aff_tp)} 家集团内部关联实体）" if aff_tp else ""
             out.append(_mk(
-                "中关注" if risky else "核心发现", conf, cs, "L4驻楼企业风控与标讯穿透",
+                "中关注" if risky else "核心发现", conf, cs, "驻楼企业风控与标讯核查",
                 f"穿透 {len(tp)} 家同楼驻楼企业{aff_note}：外部客源中检出司法风险预警 {len(risky)} 家、无红线高潜标讯客源 {len(active_bid)} 家",
                 "交叉核验外部驻楼企业司法风险与招采记录，并结合股权关系隔离集团全资/控股实体",
                 "优先拜访同楼层招采活跃且无司法红线的外部企业，同步过滤风险预警与集团内部自用实体",

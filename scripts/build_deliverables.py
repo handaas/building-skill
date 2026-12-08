@@ -133,7 +133,7 @@ def compile_deliverables(
         safe_name = _safe_filename(str(subj.get("enterprise") or subj.get("target_name") or subj.get("keywords") or subj.get("matchKeyword") or subj.get("match_raw") or "企业分析"))
         brief_path = out_dir / f"{brief_pfx}_{safe_name}.md"
         brief_path.write_text(render_domain_brief_md(bundle), encoding="utf-8")
-        deliverables.append({"kind": "brief_md", "title": f"{brief_pfx}（IM直发）", "path": str(brief_path)})
+        deliverables.append({"kind": "brief_md", "title": f"{brief_pfx}（摘要速报）", "path": str(brief_path)})
     else:
         # Ensure existing domain brief also contains formal caliber & glossary markers
         bp0 = domain_md[0]
@@ -149,7 +149,7 @@ def compile_deliverables(
             main_html = html_files[0]
             pdf_path = main_html.with_suffix(".pdf")
             cockpit_html_to_pdf(main_html.read_text(encoding="utf-8"), pdf_path)
-            deliverables.append({"kind": "pdf", "title": "出版级 A4 PDF 报告", "path": str(pdf_path)})
+            deliverables.append({"kind": "pdf", "title": "A4 PDF 报告", "path": str(pdf_path)})
 
     data_path = out_dir / "data.json"
     if not any(d.get("kind") == "data_json" for d in deliverables):

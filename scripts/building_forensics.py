@@ -483,10 +483,10 @@ def _build_building_mode_playbooks(
     if tenant_probes:
         top_good = "、".join(str(x.get("name")) for x in good_probes[:3]) or "暂无无红线标讯租户"
         cards.append({
-            "scenario": "B2B 整栋楼精准扫楼拓客",
+            "scenario": "B2B 整栋楼精准园区走访",
             "audience": "区域销售 / 银行 / SaaS / 财税 BD",
             "signal": f"已对楼内重点实驻租户穿透 {len(tenant_probes)} 家：无红线高潜标讯客源 {len(good_probes)} 家（{top_good}），司法风险预警 {len(risk_probes)} 家",
-            "action": "直接导出配套 Excel 扫楼台账与 CSV，按「实际办公 + 无红线 + 有招投标活跃」优先上门拜访，跳过挂靠空壳与司法红线主体。",
+            "action": "直接导出配套 Excel 走访名录与 CSV，按「实际办公 + 无红线 + 有招投标活跃」优先上门拜访，跳过挂靠空壳与司法红线主体。",
             "tone": "ok",
         })
 
@@ -511,9 +511,9 @@ def _build_building_mode_playbooks(
     if tenant_probes:
         risk_names = "、".join(str(x.get("name")) for x in risk_probes[:2]) or "当前抽样租户均无司法红线"
         cards.append({
-            "scenario": "驻楼租户违约风控与续租质量监测（L4）",
+            "scenario": "驻楼租户违约风控与续租质量监测",
             "audience": "资产运营 / 物业管理 / 商业保理",
-            "signal": f"L4 司法穿透检出 {len(risk_probes)}/{len(tenant_probes)} 家存在被执行/失信/限高提示（{risk_names}），另有 {len(good_probes)} 家无红线且招采活跃",
+            "signal": f"关联司法核查检出 {len(risk_probes)}/{len(tenant_probes)} 家存在被执行/失信/限高提示（{risk_names}），另有 {len(good_probes)} 家无红线且招采活跃",
             "action": "物业与招商运营应对红线租户提前核查租金履约与押金覆盖，同时对无红线且招投标活跃的高增长租户优先跟进扩租续约需求。",
             "tone": "warn" if risk_probes else "ok",
         })
@@ -555,10 +555,10 @@ def _build_scenario_playbooks(
     if ext_probes:
         top_good = "、".join(str(x.get("name")) for x in good_ext[:2]) or "暂无无红线标讯客源"
         cards.append({
-            "scenario": "B2B 同楼宇精准扫楼拓客",
+            "scenario": "B2B 同楼宇精准走访拓客",
             "audience": "区域销售 / 线下 BD 团队",
             "signal": f"外部驻楼客源穿透 {len(ext_probes)} 家：无红线高潜标讯客源 {len(good_ext)} 家（{top_good}）、风险预警 {len(risk_ext)} 家（已剔除自身及集团内部实体）",
-            "action": "导出配套 CSV/Excel 扫楼路书，按「无红线 + 有招投标活跃」优先上门拜访，跳过风险预警及集团内部自用主体以提升扫楼人效。",
+            "action": "导出配套 CSV/Excel 走访名录，按「无红线 + 有招投标活跃」优先上门拜访，跳过风险预警及集团内部自用主体以提升走访人效。",
             "tone": "ok",
         })
 
@@ -692,7 +692,7 @@ def _build_dry_run_forensics(
             "sibling_clusters": [],
             "tenant_probes": tenant_probes,
             "probe_errors": [],
-            "methodology": "【样例演练】仅基于目标企业办公网点口径；深度楼宇扫楼已关闭。",
+            "methodology": "【样例演练】仅基于目标企业办公网点口径；深度园区走访核查已关闭。",
         }
 
     return {
@@ -793,7 +793,7 @@ def _build_dry_run_forensics(
         },
         "scenario_playbooks": [
             {
-                "scenario": "B2B 同楼宇精准扫楼拓客",
+                "scenario": "B2B 同楼宇精准走访拓客",
                 "audience": "区域销售 / 线下 BD 团队",
                 "signal": "已筛选无红线且有标讯活跃的外部驻楼客源，并自动隔离集团关联主体（样例演练）",
                 "action": "按无红线高潜标讯客源优先拜访，配合 Excel 路书推进线下触达。",
@@ -808,7 +808,7 @@ def _build_dry_run_forensics(
             },
         ],
         "probe_errors": [],
-        "methodology": "【样例演练】L3 执行驻楼行业锚定、楼宇含金量评估、3年迁移轨迹、驻场生态伙伴挖掘与空壳核验；L4 通过专项风控与招采数据穿透重点驻楼企业。",
+        "methodology": "【样例演练】执行驻楼行业锚定、楼宇含金量评估、3年迁移轨迹、驻场生态伙伴挖掘与空壳核验，并结合专项风控与招采数据核查重点驻楼企业。",
     }
 
 
@@ -951,7 +951,7 @@ def build_building_forensics(
                 "basis": "股权穿透实锤（同楼集团全资/控股实体）",
                 "member_count": len(eq_uniq),
                 "members": "、".join(eq_uniq[:6]) + (f" 等{len(eq_uniq)}家" if len(eq_uniq) > 6 else ""),
-                "note": "经对外投资股权穿透实锤属同一集团内部关联实体，扫楼拜访时已自动与外部潜在客源隔离",
+                "note": "经对外投资股权穿透实锤属同一集团内部关联实体，园区走访时已自动与外部潜在客源隔离",
             })
 
         # 3b. Heuristic clustering: shared legal rep / phone / exact floor-room / brand prefix
@@ -1078,8 +1078,8 @@ def build_building_forensics(
         "tenant_probes": tenant_probes,
         "probe_errors": probe_errors,
         "methodology": (
-            "楼宇载体直出模式：基于楼宇硬件、23类榜单名企、资本/年限分布、近3年迁移轨迹、跨城驻场伙伴与同楼集团集群建模，并通过专项数据能力完成 L4 重点租户风控与标讯穿透。"
+            "楼宇载体直出模式：基于楼宇硬件、23类榜单名企、资本/年限分布、近3年迁移轨迹、跨城驻场伙伴与同楼集团集群建模，并通过专项数据能力完成重点租户风控与标讯核查。"
             if is_building_mode
-            else "L3 基于清洗后数据执行楼宇含金量（榜单名企/资本/成熟度/硬件）、近3年迁移轨迹、异地驻场生态伙伴挖掘、招聘先导新址与空壳挂靠核验；全资子公司穿透与 L4 驻楼风控/标讯核验均通过专项数据能力完成。"
+            else "基于清洗后数据执行楼宇含金量（榜单名企/资本/成熟度/硬件）、近3年迁移轨迹、异地驻场生态伙伴挖掘、招聘先导新址与空壳挂靠核验；全资子公司关联核查与驻楼风控/标讯核验均通过专项数据能力完成。"
         ),
     }

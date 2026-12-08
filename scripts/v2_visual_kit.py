@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-contained V2 Flagship Visual, Semantic Highlight, A4 Print/PDF & IM Brief Kit.
 
-Tailored for `building-skill` (企业办公场所与空间扫楼作战). Zero shared cross-skill runtime imports.
+Tailored for `building-skill` (企业办公场所与园区空间分布分析). Zero shared cross-skill runtime imports.
 """
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ import re
 import tempfile
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
-DOMAIN_NAME = '企业办公场所与空间扫楼作战'
+DOMAIN_NAME = '企业办公场所与园区空间分布分析'
 DOMAIN_REF_BASIS = '公开工商注册地址与分支网点、商业写字楼入驻名录、异地办公与潜在搬迁信号，以及按需穿透的同楼宇关联主体、司法风控与招投标记录。'
-BRIEF_PREFIX = '办公扫楼速报'
+BRIEF_PREFIX = '办公空间与园区速报'
 LAYOUT_MODE = 'hud_dark'
 
 DOMAIN_GLOSSARY: List[Tuple[str, str]] = [
@@ -23,7 +23,7 @@ DOMAIN_GLOSSARY: List[Tuple[str, str]] = [
     ('近3年迁移轨迹与外流招商窗', '对比楼宇年鉴连续 3 年「新增 + 迁入 − 迁出 − 灭失」净流向变化；当出现连续加速净流出时，识别为竞争园区承接高企/专精特新外溢客群的黄金招商窗口。'),
     ('异地驻场外包与生态伙伴', '比对同楼驻楼名录的「实际办公城市」与「工商注册城市」，自动剔除目标企业及集团内部关联主体后，精准识别注册在外城但常驻目标园区的驻场交付、人力外包与生态服务商。'),
     ('招聘先导扩张与实体空壳核验', '从招聘来源实际办公地址捕捉早于工商变更 6–12 个月的扩张落点，并结合官方异地办公核验（注册地省市区是否活跃）与全资子公司穿透，区分「控股母体」与「空壳挂靠」风险。'),
-    ('同楼宇关联集群与客源甄别', '结合股权穿透实锤与同楼特征聚类，在扫楼驻楼名录中自动隔离目标企业自身及集团全资/控股实体，防止将集团内部主体误作外部潜在客户。'),
+    ('同楼宇关联集群与客源甄别', '结合股权穿透实锤与同楼特征聚类，在驻楼企业名录中自动隔离目标企业自身及集团全资/控股实体，防止将集团内部主体误作外部潜在客户。'),
 ]
 
 _LEGACY_COPY_REPLACEMENTS: Tuple[Tuple[str, str], ...] = (
@@ -60,9 +60,13 @@ def _esc(val: Any) -> str:
 
 
 _MCP_JARGON_PATTERNS: Tuple[Tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\btrademark-(?:mcp(?:-server)?|公开数据源)\b", re.I), "公开商标记录"),
+    (re.compile(r"\bpatent-(?:mcp(?:-server)?|公开数据源)\b", re.I), "公开专利记录"),
+    (re.compile(r"\bqualification-(?:mcp(?:-server)?|公开数据源)\b", re.I), "公开资质记录"),
     (re.compile(r"\b[a-z]+(?:-[a-z]+)*-mcp-server(?:（[^）]*）)?", re.I), "专项公开数据服务"),
-    (re.compile(r"高置信\(单\s*MCP\s*内化核验\)", re.I), "高置信(多维交叉核验)"),
-    (re.compile(r"高置信\(单\s*MCP\s*内化穿透\)", re.I), "高置信(深度穿透核验)"),
+    (re.compile(r"\b[a-z]+(?:-[a-z]+)*-公开数据源\b", re.I), "公开数据记录"),
+    (re.compile(r"高置信\(单\s*MCP\s*内化核验\)", re.I), "高置信(多维交叉核对)"),
+    (re.compile(r"高置信\(单\s*MCP\s*内化穿透\)", re.I), "高置信(关联记录核对)"),
     (re.compile(r"(?:单\s*MCP\s*内化|单\s*MCP)", re.I), "专项数据"),
     (re.compile(r"MCP\s*首步(?:数据)?质检(?:清洗)?(?:与十域完整性)?", re.I), "首步数据核查"),
     (re.compile(r"MCP\s*实采", re.I), "公开数据实采"),
@@ -139,7 +143,7 @@ _HL_PATTERN = re.compile(
     r"人工核实|原件核验|现场验厂|补充核查|签署CP|提前续证|专利FTO|供应商入库|技术标前置对接|联合体投标|备选二供|降本替代|精准破冰|扩样复核|重点跟进|对标突破"
     r")"
     r"|(?P<num>"
-    r"(?:CR\d|P[012](?:/P[012])?|L[1-4](?:\s*[–-]\s*L?[1-4])?|T[1-4]|Q[1-4]|Top\s*\d+)(?:\s*[≈约]\s*\d+(?:\.\d+)?%?)?"
+    r"(?<![A-Za-z0-9-])(?:CR\d|P[012](?:/P[012])?|L[1-4](?:\s*[–-]\s*L?[1-4])?|T[1-4]|Q[1-4]|Top\s*\d+)(?![A-Za-z0-9:])(?:\s*[≈约]\s*\d+(?:\.\d+)?%?)?"
     r"|\d{4}-\d{2}-\d{2}(?:\s*[至–-]\s*\d{4}-\d{2}-\d{2})?"
     r"|\d{4}\s*[–-]\s*\d{4}"
     r"|\d{4}\s*年"
@@ -288,7 +292,7 @@ def _extract_caliber(payload: Mapping[str, Any]) -> Dict[str, Any]:
             if isinstance(v, Mapping):
                 got = v.get("rows_scanned") or v.get("fetched") or 0
                 tot = v.get("upstream_total") or v.get("total")
-                pag_bits.append(f"{k}（当前 {got} 条 / 上游总量 {tot if tot is not None else '-'} 条）")
+                pag_bits.append(f"{k}（当前 {got} 条 / 公开记录总量 {tot if tot is not None else '-'} 条）")
         if pag_bits:
             scope = scope.rstrip("。") + "；明细覆盖：" + "、".join(pag_bits) + "。"
 
@@ -527,7 +531,7 @@ def _render_top_v2_blocks(payload: Mapping[str, Any]) -> Tuple[str, str]:
         '<section class="exec-strip" id="v2-exec">'
         '<div class="exec-strip-head">'
         '<span class="exec-strip-pill">核心决策研判摘要</span>'
-        f'<span class="exec-strip-meta">数据生成日期：{_esc(gen_at)} ｜ {"AI 深度研判增强" if ai_on else "多因子领域模型直出"}</span>'
+        f'<span class="exec-strip-meta">数据生成日期：{_esc(gen_at)} ｜ {"补充研判结论" if ai_on else "多维规则模型汇总"}</span>'
         '</div>'
         f'<div class="exec-grid">{ec_html}</div>'
         '</section>'
@@ -592,7 +596,7 @@ def _render_top_v2_blocks(payload: Mapping[str, Any]) -> Tuple[str, str]:
         '</div><span class="v2-badge">阅读说明与术语表</span></div>'
         f'<div class="bv-gloss-grid">{gloss_items}</div>'
         '</section>'
-        f'<footer class="v2-print-footer">{_esc(target)} · {_esc(DOMAIN_NAME)}（V2 旗舰出版级打印视图） · 生成日期 {_esc(gen_at)}</footer>'
+        f'<footer class="v2-print-footer">{_esc(target)} · {_esc(DOMAIN_NAME)} · 生成时间 {_esc(gen_at)}</footer>'
     )
     return exec_html + cal_html + issues_html, bottom_html
 
@@ -736,9 +740,9 @@ def render_domain_brief_md(payload: Mapping[str, Any]) -> str:
     sweep_on = bool(forensics.get("sweep_enabled") if "sweep_enabled" in forensics else ds_en.get("sweep_enabled", True))
     playbooks = list(forensics.get("scenario_playbooks") or [])
     if not sweep_on:
-        playbooks = [p for p in playbooks if "扫楼" not in str(p.get("scenario") or "") and "楼宇含金量" not in str(p.get("scenario") or "") and "驻场" not in str(p.get("scenario") or "")]
+        playbooks = [p for p in playbooks if "扫楼" not in str(p.get("scenario") or "") and "走访" not in str(p.get("scenario") or "") and "楼宇含金量" not in str(p.get("scenario") or "") and "驻场" not in str(p.get("scenario") or "")]
     if playbooks:
-        lines.extend([_sec_hdr("多场景商业落地抓手"), ""])
+        lines.extend([_sec_hdr("多场景业务跟进建议"), ""])
         for p in playbooks[:6]:
             lines.append(
                 f"- **【{p.get('scenario', '-')}】（适用：{p.get('audience', '-')}）**："
@@ -759,7 +763,7 @@ def render_domain_brief_md(payload: Mapping[str, Any]) -> str:
     lines.extend([
         "",
         "---",
-        f"注：完整交互式筛选看板、矢量图表与可编辑 Office 台账请查看同目录 `.html` 旗舰看板、`.pdf` 与 `.xlsx`/`.docx`/`.pptx` 文件（生成日期：{str(ds.get('generated_at') or '')[:10] or '-'}）。",
+        f"注：完整交互式筛选看板、图表与可编辑表格请查看同目录 `.html`、`.pdf` 与 `.xlsx`/`.docx`/`.pptx` 文件（生成时间：{str(ds.get('generated_at') or '')[:10] or '-'}）。",
     ])
     return "\n".join(lines).rstrip() + "\n"
 

@@ -78,7 +78,7 @@ def _add_visit_validation(ws, col_idx: int, start_row: int, end_row: int) -> Non
         allow_blank=True,
     )
     dv.promptTitle = "拜访跟进状态"
-    dv.prompt = "请选择扫楼拜访进度"
+    dv.prompt = "请选择园区走访拜访进度"
     ws.add_data_validation(dv)
     dv.add(f"{col_letter}{start_row}:{col_letter}{end_row}")
 
@@ -113,7 +113,7 @@ def _build_building_mode_workbook(
     ws1.title = "楼宇总览与横向对标"
     ws1.views.sheetView[0].showGridLines = True
     _set_col_widths(ws1, {1: 26, 2: 22, 3: 44, 4: 34})
-    ws1["A1"] = f"{target_name} · 楼宇资产深度体检与扫楼台账"
+    ws1["A1"] = f"{target_name} · 楼宇资产深度体检与园区走访台账"
     ws1["A1"].font = TITLE_FONT
     ws1.merge_cells("A1:D1")
     ws1.row_dimensions[1].height = 30
@@ -132,8 +132,8 @@ def _build_building_mode_workbook(
     ws1.row_dimensions[3].height = 40
 
     res_end = 4 + len(residents)
-    res_cnt_f = f"=COUNTA('驻楼企业扫楼作战名录'!E5:E{res_end})" if residents else 0
-    res_act_f = f"=COUNTIF('驻楼企业扫楼作战名录'!G5:G{res_end},\"实际办公入驻\")" if residents else 0
+    res_cnt_f = f"=COUNTA('驻楼企业走访名录'!E5:E{res_end})" if residents else 0
+    res_act_f = f"=COUNTIF('驻楼企业走访名录'!G5:G{res_end},\"实际办公入驻\")" if residents else 0
 
     _style_header(ws1, 5, ["核心指标", "数值", "口径说明", "来源Sheet"])
     kpi_rows: List[List[Any]] = []
@@ -149,22 +149,22 @@ def _build_building_mode_workbook(
         ["头部标杆深度体检数" if mode == "region_scan" else "深度画像楼宇/园区数", len(swept), "覆盖硬件参数、租户四维结构与3年迁移年鉴", "楼宇含金量与四维结构"],
         ["深度体检载体入驻总数" if mode == "region_scan" else "累计公开入驻企业总数", int(kpis.get("swept_total_enterprises") or 0), f"其中实际办公入驻 {int(kpis.get('swept_actual_office_total') or 0):,} 家", "楼宇含金量与四维结构"],
         ["高企 / 专精特新名企密度", f"高企 {fkpis.get('elite_high_tech_total', 0)} · 专精特新 {fkpis.get('elite_giant_total', 0)}", f"跨城驻场伙伴 {fkpis.get('onsite_partner_count', 0)} 家", "楼宇含金量与四维结构"],
-        ["已采驻楼扫楼名录总数", res_cnt_f, "按分页预算抓取的驻楼企业拜访名录", "驻楼企业扫楼作战名录"],
-        ["驻楼实际办公企业数", res_act_f, "优先线下扫楼拜访的实体办公租户", "驻楼企业扫楼作战名录"],
+        ["已采驻楼走访名录总数", res_cnt_f, "按分页预算抓取的驻楼企业拜访名录", "驻楼企业走访名录"],
+        ["驻楼实际办公企业数", res_act_f, "优先线下园区走访的实体办公租户", "驻楼企业走访名录"],
         ["主力锚定业态 / 行业CR3", f"{fkpis.get('anchor_industry', '-')} ({fkpis.get('industry_cr3_pct', '-')})", "驻楼一级行业集中度推算", "楼宇含金量与四维结构"],
     ])
     if deep_probe_enabled:
         kpi_rows.append([
-            "L4 重点租户风控与标讯穿透",
+            "重点租户风控与标讯核查",
             f"已穿透 {fkpis.get('probed_tenants', 0)} 家",
             f"风险预警 {fkpis.get('high_risk_tenants', 0)} 家 ｜ 活跃标讯 {fkpis.get('active_bid_tenants', 0)} 家",
-            "驻楼租户风控与标讯穿透(L4)",
+            "驻楼租户风控与标讯核查",
         ])
     cur1 = _write_rows(ws1, 6, kpi_rows, num_cols={2})
 
     playbooks = list(forensics.get("scenario_playbooks") or [])
     if playbooks:
-        ws1.cell(row=cur1 + 1, column=1, value="多场景商业价值与落地作战建议").font = BOLD_FONT
+        ws1.cell(row=cur1 + 1, column=1, value="多场景商业价值与业务跟进建议").font = BOLD_FONT
         _style_header(ws1, cur1 + 2, ["商业场景", "适用角色", "量化数据信号", "推荐商业动作"], fill=SUB_FILL)
         cur1 = _write_rows(
             ws1,
@@ -357,11 +357,11 @@ def _build_building_mode_workbook(
     ]
     _write_rows(ws2, yb_s + 2, yb_rows or [["暂无楼宇年鉴记录", "-", "-", "-", "-", "-", "-", ""]], num_cols={3, 4, 5, 6})
 
-    # Sheet 3: 驻楼企业扫楼作战名录
-    ws3 = wb.create_sheet("驻楼企业扫楼作战名录")
+    # Sheet 3: 驻楼企业走访名录
+    ws3 = wb.create_sheet("驻楼企业走访名录")
     ws3.views.sheetView[0].showGridLines = True
     _set_col_widths(ws3, {1: 7, 2: 24, 3: 18, 4: 22, 5: 30, 6: 14, 7: 16, 8: 28, 9: 28, 10: 18, 11: 14, 12: 22})
-    ws3["A1"] = f"{target_name} · 驻楼企业精准扫楼名录（含跨城驻场企业识别）"
+    ws3["A1"] = f"{target_name} · 驻楼企业走访名录（含跨城驻场企业识别）"
     ws3["A1"].font = TITLE_FONT
     ws3.merge_cells("A1:L1")
     _style_header(ws3, 4, [
@@ -401,15 +401,15 @@ def _build_building_mode_workbook(
             [[p.get("enterprise", "-"), p.get("building", "-"), p.get("reg_city", "-"), p.get("office_city", "-"), p.get("role_hint", "-"), p.get("source_type", "-"), p.get("office_address", "-"), p.get("reg_address", "-"), "", "", "", ""] for p in partner_rows],
         )
 
-    # Sheet 4: 驻楼租户风控与标讯穿透(L4)
+    # Sheet 4: 驻楼租户风控与标讯核查
     if deep_probe_enabled:
-        ws4 = wb.create_sheet("驻楼租户风控与标讯穿透(L4)")
+        ws4 = wb.create_sheet("驻楼租户风控与标讯核查")
         ws4.views.sheetView[0].showGridLines = True
         _set_col_widths(ws4, {1: 28, 2: 22, 3: 14, 4: 16, 5: 18, 6: 26, 7: 12, 8: 26})
-        ws4["A1"] = f"{target_name} · 重点实驻租户司法风控与招投标活跃度穿透（L4）"
+        ws4["A1"] = f"{target_name} · 重点实驻租户司法风控与招投标活跃度核查"
         ws4["A1"].font = TITLE_FONT
         ws4.merge_cells("A1:H1")
-        _style_header(ws4, 4, ["穿透租户", "所在楼宇", "入驻分类", "所属行业", "属性标签", "司法风险提示", "标讯数", "扫楼/运营建议"])
+        _style_header(ws4, 4, ["核查租户", "所在楼宇", "入驻分类", "所属行业", "属性标签", "司法风险提示", "标讯数", "走访/运营建议"])
         ws4.freeze_panes = "A5"
         t_probes = list(forensics.get("tenant_probes") or [])
         if t_probes:
@@ -515,15 +515,15 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
         ["覆盖城市数 / 省份数", f"{len(cities)} / {len(provs)}", "城市取全国统计口径；省份取当前样本明细", "总览与空间分布"],
     ]
     if sweep_enabled:
-        res_cnt_f = f"=COUNTA('写字楼扫楼企业名录'!E5:E{res_end})" if residents else 0
-        res_actual_f = f"=COUNTIF('写字楼扫楼企业名录'!G5:G{res_end},\"实际办公入驻\")" if residents else 0
+        res_cnt_f = f"=COUNTA('写字楼驻楼走访名录'!E5:E{res_end})" if residents else 0
+        res_actual_f = f"=COUNTIF('写字楼驻楼走访名录'!G5:G{res_end},\"实际办公入驻\")" if residents else 0
         elite_ht = int(fkpis.get("elite_high_tech_total") or 0)
         elite_gi = int(fkpis.get("elite_giant_total") or 0)
         kpi_rows.extend([
-            ["扫楼目标楼宇数", len(swept), "仅涵盖明细明确ID或用户指定楼宇ID", "楼宇年鉴与生态取证"],
-            ["驻楼扫楼目标企业数", res_cnt_f, "扫楼目标楼宇内入驻企业名录总数", "写字楼扫楼企业名录"],
-            ["驻楼实际办公企业数", res_actual_f, "优先线下扫楼拜访的高价值目标企业", "写字楼扫楼企业名录"],
-            ["L3 主力锚定业态 / CR3", f"{fkpis.get('anchor_industry', '-')} ({fkpis.get('industry_cr3_pct', '-')})", "驻楼行业集中度与同楼关联实体聚类", "楼宇年鉴与生态取证"],
+            ["园区走访目标楼宇数", len(swept), "仅涵盖明细明确ID或用户指定楼宇ID", "楼宇年鉴与生态取证"],
+            ["驻楼走访目标企业数", res_cnt_f, "目标楼宇内入驻企业名录总数", "写字楼驻楼走访名录"],
+            ["驻楼实际办公企业数", res_actual_f, "优先线下园区走访的高价值目标企业", "写字楼驻楼走访名录"],
+            ["主力锚定业态 / CR3", f"{fkpis.get('anchor_industry', '-')} ({fkpis.get('industry_cr3_pct', '-')})", "驻楼行业集中度与同楼关联实体聚类", "楼宇年鉴与生态取证"],
             ["楼宇榜单名企与生态线索", f"高企 {elite_ht} · 专精特新 {elite_gi}", f"异地驻场伙伴 {fkpis.get('onsite_partner_count', 0)} 家 ｜ 扩张/招商商机 {fkpis.get('expansion_lead_count', 0)} 项", "楼宇年鉴与生态取证"],
         ])
     if aff_enabled:
@@ -535,19 +535,19 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
         ])
     if deep_probe_enabled and forensics:
         kpi_rows.append([
-            "L4 驻楼企业风控与标讯穿透",
+            "驻楼企业风控与标讯核查",
             f"已穿透 {fkpis.get('probed_tenants', len(forensics.get('tenant_probes') or []))} 家",
             f"外部风险预警 {fkpis.get('high_risk_tenants', 0)} 家 ｜ 活跃标讯 {fkpis.get('active_bid_tenants', 0)} 家",
-            "驻楼企业风控与标讯穿透(L4)",
+            "驻楼企业风控与标讯核查",
         ])
     cur1 = _write_rows(ws1, 6, kpi_rows, num_cols={2})
 
     # Multi-scenario commercial playbooks summary table
     playbooks = list(forensics.get("scenario_playbooks") or []) if forensics else []
     if not sweep_enabled:
-        playbooks = [p for p in playbooks if "扫楼" not in str(p.get("scenario") or "") and "楼宇含金量" not in str(p.get("scenario") or "") and "驻场" not in str(p.get("scenario") or "")]
+        playbooks = [p for p in playbooks if "扫楼" not in str(p.get("scenario") or "") and "走访" not in str(p.get("scenario") or "") and "楼宇含金量" not in str(p.get("scenario") or "") and "驻场" not in str(p.get("scenario") or "")]
     if playbooks:
-        ws1.cell(row=cur1 + 1, column=1, value="多场景商业价值与落地作战建议").font = BOLD_FONT
+        ws1.cell(row=cur1 + 1, column=1, value="多场景商业价值与业务跟进建议").font = BOLD_FONT
         _style_header(ws1, cur1 + 2, ["商业场景", "适用角色", "量化数据信号", "推荐商业动作"], fill=SUB_FILL)
         cur1 = _write_rows(
             ws1,
@@ -639,10 +639,10 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
     # Sheet 3 & Sheet 4: STRICTLY omitted when sweep_enabled is False
     # ------------------------------------------------------------------
     if sweep_enabled:
-        ws3 = wb.create_sheet("写字楼扫楼企业名录")
+        ws3 = wb.create_sheet("写字楼驻楼走访名录")
         ws3.views.sheetView[0].showGridLines = True
         _set_col_widths(ws3, {1: 7, 2: 24, 3: 18, 4: 24, 5: 30, 6: 14, 7: 16, 8: 28, 9: 28, 10: 18, 11: 14, 12: 22})
-        ws3["A1"] = "写字楼扫楼入驻企业拜访名录（含异地驻场生态伙伴识别 · 单楼默认按预算抓取前页）"
+        ws3["A1"] = "写字楼驻楼企业拜访名录（含异地驻场生态伙伴识别 · 单楼默认按预算抓取前页）"
         ws3["A1"].font = TITLE_FONT
         ws3.merge_cells("A1:L1")
 
@@ -670,12 +670,12 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
             _add_visit_validation(ws3, 11, 5, cur3 - 1)
             ws3.auto_filter.ref = f"A4:L{cur3 - 1}"
         else:
-            _write_rows(ws3, 5, [["-", "-", "-", "未指定楼宇ID或办公明细未返回楼宇ID", "暂无扫楼名录", "-", "-", "-", "-", "-", "待拜访", ""]])
+            _write_rows(ws3, 5, [["-", "-", "-", "未指定楼宇ID或办公明细未返回楼宇ID", "暂无驻楼走访名录", "-", "-", "-", "-", "-", "待拜访", ""]])
 
         ws4 = wb.create_sheet("楼宇年鉴与生态取证")
         ws4.views.sheetView[0].showGridLines = True
         _set_col_widths(ws4, {1: 24, 2: 20, 3: 16, 4: 16, 5: 20, 6: 22, 7: 28, 8: 26})
-        ws4["A1"] = "扫楼楼宇硬件参数、含金量定级、近3年迁移趋势与驻场生态取证"
+        ws4["A1"] = "目标楼宇硬件参数、含金量定级、近3年迁移趋势与驻场生态取证"
         ws4["A1"].font = TITLE_FONT
         ws4.merge_cells("A1:H1")
 
@@ -690,7 +690,7 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
             ]
             for b in swept
         ]
-        cur4 = _write_rows(ws4, 5, b_rows or [["暂无扫楼楼宇基础记录", "-", "-", "-", "-", "-", "-", "-"]], num_cols={3, 4, 5})
+        cur4 = _write_rows(ws4, 5, b_rows or [["暂无目标楼宇基础记录", "-", "-", "-", "-", "-", "-", "-"]], num_cols={3, 4, 5})
 
         # Commercial Building Prestige & 3-Year Trajectory
         prestige_rows = list(forensics.get("building_prestige_profiles") or [])
@@ -739,7 +739,7 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
         vac_rows = list(forensics.get("vacancy_and_risk") or [])
         if vac_rows:
             vac_start = cur4 + 2
-            ws4.cell(row=vac_start, column=1, value="L3 楼宇存续率、空置/异常风险与净流入研判").font = BOLD_FONT
+            ws4.cell(row=vac_start, column=1, value="楼宇存续率、空置/异常风险与净流入研判").font = BOLD_FONT
             _style_header(ws4, vac_start + 1, ["楼宇名称", "入驻总数", "实际办公占比(推算)", "存续与异常提示", "最新年鉴净流向", "健康评级", "", ""], fill=SUB_FILL)
             cur4 = _write_rows(
                 ws4,
@@ -752,7 +752,7 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
         ind_rows = list(forensics.get("industry_clusters") or [])
         if ind_rows:
             ind_start = cur4 + 2
-            ws4.cell(row=ind_start, column=1, value=f"L3 驻楼业态聚类与锚定集中度（CR3：{fkpis.get('industry_cr3_pct', '-')}）").font = BOLD_FONT
+            ws4.cell(row=ind_start, column=1, value=f"驻楼业态聚类与锚定集中度（CR3：{fkpis.get('industry_cr3_pct', '-')}）").font = BOLD_FONT
             _style_header(ws4, ind_start + 1, ["主力行业", "实际办公企业数", "注册入驻企业数", "占比推算与锚定标识", "", "", "", ""], fill=SUB_FILL)
             cur4 = _write_rows(
                 ws4,
@@ -765,7 +765,7 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
         sib_rows = list(forensics.get("sibling_clusters") or [])
         if sib_rows:
             sib_start = cur4 + 2
-            ws4.cell(row=sib_start, column=1, value="L3 同楼兄弟/关联实体聚类检测").font = BOLD_FONT
+            ws4.cell(row=sib_start, column=1, value="同楼兄弟/关联实体聚类检测").font = BOLD_FONT
             _style_header(ws4, sib_start + 1, ["所在楼宇", "关联依据", "主体数", "聚类主体清单", "拜访/风控提示", "", "", ""], fill=SUB_FILL)
             cur4 = _write_rows(
                 ws4,
@@ -831,13 +831,13 @@ def build_building_workbook(payload: Mapping[str, Any], output_path: pathlib.Pat
     # L4 Sheet: STRICTLY omitted when deep_probe_enabled is False
     # ------------------------------------------------------------------
     if deep_probe_enabled and forensics:
-        ws5 = wb.create_sheet("驻楼企业风控与标讯穿透(L4)")
+        ws5 = wb.create_sheet("驻楼企业风控与标讯核查")
         ws5.views.sheetView[0].showGridLines = True
         _set_col_widths(ws5, {1: 28, 2: 22, 3: 14, 4: 16, 5: 18, 6: 26, 7: 12, 8: 26})
-        ws5["A1"] = f"{model.get('subject_name', '目标企业')} · 重点驻楼企业司法风险与标讯活跃度穿透（L4）"
+        ws5["A1"] = f"{model.get('subject_name', '目标企业')} · 重点驻楼企业司法风险与标讯活跃度核查"
         ws5["A1"].font = TITLE_FONT
         ws5.merge_cells("A1:H1")
-        _style_header(ws5, 4, ["穿透企业", "所在楼宇", "入驻分类", "所属行业", "关联属性", "司法风险标签", "标讯数", "扫楼优先级提示"])
+        _style_header(ws5, 4, ["核查企业", "所在楼宇", "入驻分类", "所属行业", "关联属性", "司法风险标签", "标讯数", "走访优先级提示"])
         ws5.freeze_panes = "A5"
         t_probes = list(forensics.get("tenant_probes") or [])
         if t_probes:

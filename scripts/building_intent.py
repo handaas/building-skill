@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 MODE_LABELS: Dict[str, str] = {
     "enterprise": "企业办公网点与全资穿透模式",
-    "building": "单楼宇/园区深度体检与扫楼模式",
+    "building": "单楼宇/园区深度体检与走访模式",
     "building_compare": "多楼宇/园区横向对标与选址模式",
     "region_scan": "区域/商圈载体筛选与扫描模式",
 }
@@ -383,7 +383,7 @@ def infer_analysis_intent(
         return {
             "mode": "building",
             "mode_label": MODE_LABELS["building"],
-            "reason": f"自动识别为楼宇/园区对象「{b_name}」，启用单楼宇深度体检与扫楼模式",
+            "reason": f"自动识别为楼宇/园区对象「{b_name}」，启用单楼宇深度体检与走访模式",
             "enterprise": None,
             "buildings": [b_name],
             "building_ids": [],

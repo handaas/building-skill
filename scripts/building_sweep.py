@@ -650,22 +650,22 @@ def build_building_sweep_model(
     building_scope = str(subject.get("building_query_scope") or core.get("building_query_scope") or ("building_direct" if is_building_mode else "explicit_estate_id_association"))
     if mode == "region_scan":
         methodology_note = (
-            "本作战台按「区域在册载体总量 → 多维去重优选载体榜 → 头部标杆载体深度体检」三级漏斗呈现："
+            "本看板按「区域在册载体总量 → 多维去重优选载体榜 → 头部标杆载体深度体检」三级漏斗呈现："
             "优选榜覆盖目标城市多区县高规模载体名录，并选取头部标杆载体深入拆解商办硬件、23类榜单名企、资本与成立年限分布、近3年迁入迁出年鉴及驻楼企业明细；"
             "严格区分「实际办公入驻」与「工商注册挂靠」，未披露字段标为“-”。"
         )
     elif is_building_mode:
         methodology_note = (
-            "本作战台以目标楼宇/园区载体为中心，聚合商办硬件、23类榜单名企、资本与成立年限分布、近3年迁入迁出年鉴及驻楼企业明细；"
+            "本看板以目标楼宇/园区载体为中心，聚合商办硬件、23类榜单名企、资本与成立年限分布、近3年迁入迁出年鉴及驻楼企业明细；"
             "严格区分「实际办公入驻」与「工商注册挂靠」，未披露字段标为“-”，不将未查询维度推断为 0。"
         )
     else:
         methodology_note = (
-            "本作战台严格区分「实际办公入驻（办公地址入驻）」与「工商注册挂靠（工商注册入驻）」；"
+            "本看板严格区分「实际办公入驻（办公地址入驻）」与「工商注册挂靠（工商注册入驻）」；"
             + (
                 "楼宇查询为独立地区/类型筛选，不代表目标企业关联；"
                 if building_scope == "independent_market_filter" or building_scope == "market_filter"
-                else "扫楼清单仅覆盖企业办公明细中明确返回或用户显式指定的楼宇ID，不按同名假设企业归属；"
+                else "园区走访名录仅覆盖企业办公明细中明确返回或用户显式指定的楼宇ID，不按同名假设企业归属；"
             )
             + "未披露字段标为“-”，不将未查询维度推断为 0。"
         )

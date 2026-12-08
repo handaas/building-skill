@@ -478,7 +478,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
         )
     )
     fence_cards = "".join(_render_fence_card(b, idx) for idx, b in enumerate(swept[:4])) or (
-        '<div class="empty-tip">本次查询未指定扫楼楼宇ID，或企业办公明细未返回明确楼宇ID（可用 <code>--building-id</code> 指定扫楼目标）。</div>'
+        '<div class="empty-tip">本次查询未指定目标楼宇ID，或企业办公明细未返回明确楼宇ID（可用 <code>--building-id</code> 指定目标楼宇）。</div>'
     )
 
     chart_blocks = [_chart_block(t, k, s) for t, k, s in _chart_specs(model, is_building_mode=is_building_mode, forensics=forensics)]
@@ -528,7 +528,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
         f"<td><span class='badge {'badge-real' if r['settle_class']=='实际办公入驻' else ''}'>{_esc(r['settle_class'])}</span></td>"
         f"<td>{_esc(r['industry'])}</td><td>{_esc(r['office_address'])}</td><td>{_esc(r['reg_address'])}</td></tr>"
         for r in residents[:80]
-    ) or "<tr><td colspan='7'>暂无驻楼扫楼名录记录（请查看下方企业自有办公网点明细表）</td></tr>"
+    ) or "<tr><td colspan='7'>暂无驻楼走访名录记录（请查看下方企业自有办公网点明细表）</td></tr>"
 
     init_off_html = "".join(
         f"<tr><td>{o['index']}</td><td>{_esc(o['address'])}</td><td>{_esc(o['city'])}</td>"
@@ -539,7 +539,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
     # Commercial Scenario Action Playbooks (up to 6 concrete scenario cards)
     playbooks = list(forensics.get("scenario_playbooks") or []) if forensics else []
     if not sweep_enabled:
-        playbooks = [p for p in playbooks if "扫楼" not in str(p.get("scenario") or "") and "楼宇含金量" not in str(p.get("scenario") or "") and "驻场" not in str(p.get("scenario") or "")]
+        playbooks = [p for p in playbooks if "扫楼" not in str(p.get("scenario") or "") and "走访" not in str(p.get("scenario") or "") and "楼宇含金量" not in str(p.get("scenario") or "") and "驻场" not in str(p.get("scenario") or "")]
     scenarios_panel = ""
     if playbooks:
         sc_cards = "".join(
@@ -547,13 +547,13 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
             f'<div class="sc-head"><strong class="sc-title">{_esc(p.get("scenario"))}</strong>'
             f'<span class="sc-aud">{_esc(p.get("audience"))}</span></div>'
             f'<div class="sc-sig"><strong>核心数据信号：</strong>{_esc(p.get("signal"))}</div>'
-            f'<div class="sc-act"><strong>商业落地抓手：</strong>{_esc(p.get("action"))}</div>'
+            f'<div class="sc-act"><strong>业务跟进建议：</strong>{_esc(p.get("action"))}</div>'
             '</article>'
             for p in playbooks[:6]
         )
         scenarios_panel = (
             '<section class="table-card" id="sec-scenarios">'
-            f'<div class="panel-title">多场景商业价值与落地作战卡（已基于真实空间数据自动匹配 {len(playbooks[:6])} 类决策场景）</div>'
+            f'<div class="panel-title">多场景商业价值与业务跟进卡（已基于真实空间数据自动匹配 {len(playbooks[:6])} 类决策场景）</div>'
             f'<div class="sc-grid">{sc_cards}</div>'
             '</section>'
         )
@@ -788,7 +788,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
                 for x in vac_rows
             )
             l3_panels.append(
-                '<section class="table-card"><div class="panel-title">L3 楼宇存续、空置风险与年鉴净流向研判</div>'
+                '<section class="table-card"><div class="panel-title">楼宇存续、空置风险与年鉴净流向研判</div>'
                 '<table><thead><tr><th>楼宇名称</th><th>入驻总数</th><th>实际办公占比</th><th>存续与异常提示</th><th>年鉴净流向</th><th>健康评级</th></tr></thead>'
                 f'<tbody>{v_tr}</tbody></table></section>'
             )
@@ -800,7 +800,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
                 for x in ind_rows
             )
             l3_panels.append(
-                f'<section class="table-card"><div class="panel-title">L3 驻楼行业锚定集群（CR3：{_esc(fkpis.get("industry_cr3_pct", "-"))}）</div>'
+                f'<section class="table-card"><div class="panel-title">驻楼行业锚定集群（CR3：{_esc(fkpis.get("industry_cr3_pct", "-"))}）</div>'
                 '<table><thead><tr><th>行业大类</th><th>实际办公数</th><th>注册入驻数</th><th>占比推算与锚定标识</th></tr></thead>'
                 f'<tbody>{i_tr}</tbody></table></section>'
             )
@@ -812,7 +812,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
                 for x in sib_rows
             )
             l3_panels.append(
-                '<section class="table-card"><div class="panel-title">L3 同楼关联/兄弟实体聚类提示</div>'
+                '<section class="table-card"><div class="panel-title">同楼关联/兄弟实体聚类提示</div>'
                 '<table><thead><tr><th>所在楼宇</th><th>聚类依据</th><th>主体数</th><th>关联主体清单</th><th>拜访提示</th></tr></thead>'
                 f'<tbody>{s_tr}</tbody></table></section>'
             )
@@ -877,23 +877,23 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
                 for x in t_probes
             )
             l4_panel = (
-                f'<section class="table-card"><div class="panel-title">L4 重点驻楼企业司法风险与标讯活跃度穿透（已探测 {len(t_probes)} 家 · 自动甄别集团内部实体与外部客源）</div>'
-                '<table><thead><tr><th>企业名称</th><th>所在楼宇</th><th>入驻方式</th><th>关联属性</th><th>司法风险提示</th><th>标讯数</th><th>扫楼建议</th></tr></thead>'
+                f'<section class="table-card"><div class="panel-title">重点驻楼企业司法风险与标讯活跃度核查（已探测 {len(t_probes)} 家 · 自动甄别集团内部实体与外部客源）</div>'
+                '<table><thead><tr><th>企业名称</th><th>所在楼宇</th><th>入驻方式</th><th>关联属性</th><th>司法风险提示</th><th>标讯数</th><th>走访建议</th></tr></thead>'
                 f'<tbody>{tp_tr}</tbody></table></section>'
             )
         else:
             l4_panel = (
-                '<section class="table-card"><div class="panel-title">L4 重点驻楼企业司法风险与标讯活跃度穿透</div>'
+                '<section class="table-card"><div class="panel-title">重点驻楼企业司法风险与标讯活跃度核查</div>'
                 f'<div class="empty-tip">已对 {_esc(fkpis.get("probed_tenants", 0))} 家重点驻楼企业开展公开司法与招投标核验，暂未检出风险预警或招投标命中。</div></section>'
             )
 
     # Conditional KPI cards & HUD sections (Zero Empty Shell, Mode-Adaptive)
     mode_title_map = {
-        "building": f"{subject_name} · 楼宇资产深度体检与扫楼作战大屏",
-        "building_compare": f"{subject_name} · 多楼宇横向对标与选址作战大屏",
-        "region_scan": f"{subject_name} · 区域载体筛选与园区作战大屏",
+        "building": f"{subject_name} · 楼宇资产深度体检与园区走访看板",
+        "building_compare": f"{subject_name} · 多楼宇横向对标与选址评估看板",
+        "region_scan": f"{subject_name} · 区域载体筛选与园区分布看板",
     }
-    page_h1 = mode_title_map.get(mode, f"{subject_name} · 办公网点与空间作战大屏")
+    page_h1 = mode_title_map.get(mode, f"{subject_name} · 办公网点与园区空间分布看板")
 
     elite_ht = int(fkpis.get("elite_high_tech_total") or 0)
     elite_gi = int(fkpis.get("elite_giant_total") or 0)
@@ -913,7 +913,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
                 f" | 头部深度体检：{kpis.get('swept_building_count', 0)} 栋（入驻 {tot_ent_sum:,} 家）"
             )
             if deep_probe_enabled and forensics:
-                topbar_sub += f" | L4 穿透：{fkpis.get('probed_tenants', 0)} 家"
+                topbar_sub += f" | 关联核查：{fkpis.get('probed_tenants', 0)} 家"
             topbar_sub += f" | 状态：{'样例演练' if ds.get('dry_run') else '真实采集'}"
 
             kpi_cards = [
@@ -921,27 +921,27 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
                 f'<div class="kpi"><div class="label">优选去重载体名录</div><div class="val">{cand_n} 个</div><div class="hint">覆盖 {dist_n} 个区县 · 百企以上高密度 {scale_100_n} 个</div></div>',
                 f'<div class="kpi"><div class="label">头部标杆深度体检</div><div class="val">{kpis.get("swept_building_count", 0)} 栋</div><div class="hint">深度覆盖公开入驻 {tot_ent_sum:,} 家 · 实际办公 {tot_off_sum:,} 家</div></div>',
                 f'<div class="kpi"><div class="label">标杆载体科创密度</div><div class="val">高企 {elite_ht}</div><div class="hint">专精特新/瞪羚 {elite_gi} 家 · 行业CR3 {_esc(fkpis.get("industry_cr3_pct", "-"))}</div></div>',
-                f'<div class="kpi"><div class="label">已采驻楼扫楼名录</div><div class="val" id="kpiResCount">{kpis.get("swept_resident_count", 0)} 家</div><div class="hint">含跨城驻场伙伴 {op_cnt} 家 · 按筛选更新</div></div>',
+                f'<div class="kpi"><div class="label">已采驻楼走访名录</div><div class="val" id="kpiResCount">{kpis.get("swept_resident_count", 0)} 家</div><div class="hint">含跨城驻场伙伴 {op_cnt} 家 · 按筛选更新</div></div>',
             ]
             if deep_probe_enabled and forensics:
-                kpi_cards.append(f'<div class="kpi"><div class="label">L4 租户风控/标讯穿透</div><div class="val">{fkpis.get("probed_tenants", 0)} 家</div><div class="hint">风险预警 {fkpis.get("high_risk_tenants", 0)} · 活跃标讯 {fkpis.get("active_bid_tenants", 0)}</div></div>')
+                kpi_cards.append(f'<div class="kpi"><div class="label">驻楼租户风控与标讯核查</div><div class="val">{fkpis.get("probed_tenants", 0)} 家</div><div class="hint">风险预警 {fkpis.get("high_risk_tenants", 0)} · 活跃标讯 {fkpis.get("active_bid_tenants", 0)}</div></div>')
         else:
             topbar_sub = (
                 f"深度画像载体：{kpis.get('swept_building_count', 0)} 栋"
-                f" | 公开入驻企业：{tot_ent_sum:,} 家 | 扫楼名录：{kpis.get('swept_resident_count', 0)} 家"
+                f" | 公开入驻企业：{tot_ent_sum:,} 家 | 走访名录：{kpis.get('swept_resident_count', 0)} 家"
             )
             if deep_probe_enabled and forensics:
-                topbar_sub += f" | L4 穿透：{fkpis.get('probed_tenants', 0)} 家"
+                topbar_sub += f" | 关联核查：{fkpis.get('probed_tenants', 0)} 家"
             topbar_sub += f" | 状态：{'样例演练' if ds.get('dry_run') else '真实采集'}"
 
             kpi_cards = [
                 f'<div class="kpi"><div class="label">深度画像楼宇/园区</div><div class="val">{kpis.get("swept_building_count", 0)} 栋</div><div class="hint">涵盖硬件参数、租户结构与3年迁移年鉴</div></div>',
                 f'<div class="kpi"><div class="label">累计公开入驻企业</div><div class="val">{tot_ent_sum:,} 家</div><div class="hint">实际办公入驻 {tot_off_sum:,} 家</div></div>',
                 f'<div class="kpi"><div class="label">榜单科创名企密度</div><div class="val">高企 {elite_ht}</div><div class="hint">专精特新/瞪羚 {elite_gi} 家 · 行业CR3 {_esc(fkpis.get("industry_cr3_pct", "-"))}</div></div>',
-                f'<div class="kpi"><div class="label">驻楼扫楼作战名录</div><div class="val" id="kpiResCount">{kpis.get("swept_resident_count", 0)} 家</div><div class="hint">含跨城驻场伙伴 {op_cnt} 家 · 按筛选更新</div></div>',
+                f'<div class="kpi"><div class="label">驻楼企业走访名录</div><div class="val" id="kpiResCount">{kpis.get("swept_resident_count", 0)} 家</div><div class="hint">含跨城驻场伙伴 {op_cnt} 家 · 按筛选更新</div></div>',
             ]
             if deep_probe_enabled and forensics:
-                kpi_cards.append(f'<div class="kpi"><div class="label">L4 租户风控/标讯穿透</div><div class="val">{fkpis.get("probed_tenants", 0)} 家</div><div class="hint">风险预警 {fkpis.get("high_risk_tenants", 0)} · 活跃标讯 {fkpis.get("active_bid_tenants", 0)}</div></div>')
+                kpi_cards.append(f'<div class="kpi"><div class="label">驻楼租户风控与标讯核查</div><div class="val">{fkpis.get("probed_tenants", 0)} 家</div><div class="hint">风险预警 {fkpis.get("high_risk_tenants", 0)} · 活跃标讯 {fkpis.get("active_bid_tenants", 0)}</div></div>')
 
         fence_cols_cls = "fence-grid-2" if len(swept) >= 2 else "fence-list"
         hud_grid_html = (
@@ -956,9 +956,9 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
         if aff_enabled:
             topbar_sub += f" | 全资子公司补全：+{aff_exp.get('added_office_records', 0)} 处 / 净增 {len(aff_exp.get('net_new_cities') or [])} 城 / {len(aff_exp.get('net_new_buildings') or [])} 楼"
         if sweep_enabled:
-            topbar_sub += f" | 扫楼目标楼宇：{kpis.get('swept_building_count', 0)} 栋 | 驻楼名录：{kpis.get('swept_resident_count', 0)} 家"
+            topbar_sub += f" | 走访目标楼宇：{kpis.get('swept_building_count', 0)} 栋 | 驻楼名录：{kpis.get('swept_resident_count', 0)} 家"
         if deep_probe_enabled and forensics:
-            topbar_sub += f" | L4 穿透：{fkpis.get('probed_tenants', 0)} 家"
+            topbar_sub += f" | 关联核查：{fkpis.get('probed_tenants', 0)} 家"
         topbar_sub += f" | 状态：{'样例演练' if ds.get('dry_run') else '真实采集'}"
 
         kpi_cards = [
@@ -974,15 +974,15 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
         if sweep_enabled:
             elite_hint = f"含高企 {elite_ht} · 专精特新 {elite_gi} 家" if (elite_ht or elite_gi) else "明确ID或指定楼宇"
             res_hint = f"含跨城驻场伙伴 {op_cnt} 家 · 按筛选动态更新" if op_cnt else "按当前筛选动态更新"
-            kpi_cards.append(f'<div class="kpi"><div class="label">扫楼深入画像楼宇</div><div class="val">{kpis.get("swept_building_count", 0)} 栋</div><div class="hint">{elite_hint}</div></div>')
+            kpi_cards.append(f'<div class="kpi"><div class="label">深度画像目标楼宇</div><div class="val">{kpis.get("swept_building_count", 0)} 栋</div><div class="hint">{elite_hint}</div></div>')
             kpi_cards.append(f'<div class="kpi"><div class="label">驻楼可拜访企业</div><div class="val" id="kpiResCount">{kpis.get("swept_resident_count", 0)} 家</div><div class="hint">{res_hint}</div></div>')
         if deep_probe_enabled and forensics:
-            kpi_cards.append(f'<div class="kpi"><div class="label">L4 驻楼风控/标讯穿透</div><div class="val">{fkpis.get("probed_tenants", 0)} 家</div><div class="hint">外部风险预警 {fkpis.get("high_risk_tenants", 0)} · 活跃标讯 {fkpis.get("active_bid_tenants", 0)}</div></div>')
+            kpi_cards.append(f'<div class="kpi"><div class="label">驻楼企业风控与标讯核查</div><div class="val">{fkpis.get("probed_tenants", 0)} 家</div><div class="hint">外部风险预警 {fkpis.get("high_risk_tenants", 0)} · 活跃标讯 {fkpis.get("active_bid_tenants", 0)}</div></div>')
 
         hud_grid_html = (
             '<section class="hud-grid">'
             f'<div class="panel"><div class="panel-title">全国办公网点双层热力分布（主主体直属 + 全资子公司/异地活跃补全）</div>{map_svg}</div>'
-            f'<div class="panel"><div class="panel-title">扫楼目标楼宇与电子围栏轮廓</div><div class="fence-list">{fence_cards}</div></div>'
+            f'<div class="panel"><div class="panel-title">目标楼宇与电子围栏轮廓</div><div class="fence-list">{fence_cards}</div></div>'
             '</section>'
             if sweep_enabled
             else f'<section class="panel"><div class="panel-title">全国办公网点区域热力分布</div>{map_svg}</section>'
@@ -998,12 +998,12 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
     s_opts_html = "".join(f'<option value="{_esc(x)}">{_esc(x)}</option>' for x in settle_opts)
     sweep_table_html = (
         '<section class="filter-bar">'
-        f'<div class="fgroup"><label>所在楼宇</label><select id="fBuilding"><option value="">全部扫楼楼宇</option>{b_opts_html}</select></div>'
+        f'<div class="fgroup"><label>所在楼宇</label><select id="fBuilding"><option value="">全部目标楼宇</option>{b_opts_html}</select></div>'
         f'<div class="fgroup"><label>入驻方式</label><select id="fSettle"><option value="">全部方式</option>{s_opts_html}</select></div>'
         '<div class="fgroup" style="flex:1;min-width:220px;"><label>企业/行业/地址关键词</label><input id="fKw" type="text" placeholder="搜索驻楼企业名称、楼层地址或行业..."></div>'
         '</section>'
         '<section class="table-card">'
-        f'<div class="panel-title">写字楼扫楼入驻企业作战名录（<span id="tblCount">{len(residents)}</span> 家）</div>'
+        f'<div class="panel-title">写字楼驻楼企业走访名录（<span id="tblCount">{len(residents)}</span> 家）</div>'
         '<table><thead><tr><th>#</th><th>企业名称</th><th>所在楼宇</th><th>入驻分类</th><th>所属行业</th><th>实际入驻地址</th><th>注册地址</th></tr></thead>'
         f'<tbody id="tblBody">{init_res_html}</tbody></table>'
         '</section>'
@@ -1012,7 +1012,7 @@ def render_sweep_hud_html(payload: Mapping[str, Any]) -> str:
 
     sweep_buttons_html = (
         '<button class="btn" id="btnReset" type="button">重置筛选</button>'
-        '<button class="btn" id="btnCsv" type="button">导出扫楼 CSV</button>'
+        '<button class="btn" id="btnCsv" type="button">导出走访名录 CSV</button>'
         if sweep_enabled else ""
     )
 
@@ -1182,7 +1182,7 @@ const ALL_CANDIDATES = {cand_json};
       const head=['序号','企业名称','是否异地驻场','所在楼宇','楼宇ID','入驻分类','所属行业','入驻地址','注册地址','拜访状态'];
       const lines=[head.join(',')].concat(filtered.map(r=>[r.index,r.enterprise,r.is_cross_city_onsite?('是('+r.reg_city+'->'+r.office_city+')'):'否',r.building_name,r.building_id,r.settle_class,r.industry,r.office_address,r.reg_address,r.visit_status].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')));
       const blob=new Blob(['\\uFEFF'+lines.join('\\n')],{{type:'text/csv;charset=utf-8;'}});
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='写字楼扫楼企业筛选名录.csv'; a.click();
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='写字楼驻楼企业筛选名录.csv'; a.click();
     }};
   }}
   const cDist=document.getElementById('fCandDist'), cScale=document.getElementById('fCandScale'),
