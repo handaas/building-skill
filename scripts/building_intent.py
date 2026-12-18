@@ -22,6 +22,7 @@ MODE_LABELS: Dict[str, str] = {
     "building": "单楼宇/园区深度体检与走访模式",
     "building_compare": "多楼宇/园区横向对标与选址模式",
     "region_scan": "区域/商圈载体筛选与扫描模式",
+    "footprint": "全国异地办公与跨省扩张足迹模式",
 }
 
 # City/Municipality -> MCP building_bigdata_building_query comma-separated address

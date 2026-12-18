@@ -79,13 +79,13 @@ def _compute_yearbook_trajectory(yb: Sequence[Mapping[str, Any]]) -> Dict[str, A
     net_l = si_l - mo_l - ls_l
     is_acc_out = (len(nets) >= 2 and net_l <= -5 and net_l < nets[-2][1]) or (net_l <= -10)
     if is_acc_out:
-        trend = "加速净流出（招商挖角/搬迁外溢窗口）"
+        trend = "企业净流出增加"
     elif net_l <= -3:
         trend = "净流出预警"
     elif net_l < 0:
         trend = "小幅净流出（存量微调）"
     elif len(nets) >= 2 and all(n > 0 for _, n in nets):
-        trend = "持续扩张吸纳（高景气载体）"
+        trend = "持续净流入"
     elif net_l > 0:
         trend = "净流入活跃"
     else:
@@ -291,7 +291,7 @@ def _mine_expansion_and_relocation_leads(
                 "target": _s(p.get("building")),
                 "evidence": f"近 3 年迁移轨迹呈加速净流出（{p.get('yearbook_series')}），园区仍聚集 {p.get('elite_summary')}",
                 "commercial_action": "周边产业园/写字楼招商与搬迁装修服务商可定向挖掘该园区外溢的高企与专精特新客群",
-                "priority": "P0 高价值招商窗",
+                "priority": "优先核实迁出企业需求",
             })
     # 4. Multi-district nationwide footprint
     act_dist = list(offsite.get("active_districts") or [])
@@ -299,7 +299,7 @@ def _mine_expansion_and_relocation_leads(
         leads.append({
             "signal_kind": "全国多区县网格化扩张触点",
             "target": f"{len(offsite.get('active_provinces') or [])} 省 / {len(offsite.get('active_cities') or [])} 城 / {len(act_dist)} 区县",
-            "evidence": f"异地办公识别确认跨区高频活跃（代表区县：{'、'.join(act_dist[:6])} 等），需多地协同办公与 IT/网络/行政统管",
+            "evidence": f"异地办公识别确认跨区高频活跃（代表区县：{'、'.join(act_dist[:6])} 等），可核实各地办公点的用途及配套需求",
             "commercial_action": "适合 SD-WAN/云桌面、全国多网点行政集采、差旅/用印数字化或跨城物业集约服务切入",
             "priority": "P1 集团集采线索",
         })
@@ -324,24 +324,24 @@ def _build_offsite_and_shell_risk(
     is_holding = (tot_n < 10 and added_n >= max(10, tot_n * 2))
 
     if is_holding:
-        verdict = "控股母体·实体运营承载于全资子公司"
+        verdict = "多数已核查的办公网点登记在全资子公司名下"
         level = "提示参考"
-        note = f"母体直属仅 {tot_n} 处网点，但全资运营子公司穿透出 +{added_n} 处真实办公网点（另过滤 {shells_n} 家投资/控股壳），属典型集团控股架构而非空壳。"
+        note = f"在已核查的记录中，母公司直属网点为 {tot_n} 处，全资运营子公司另有 {added_n} 处办公网点。另有 {shells_n} 家投资或控股类子公司未纳入办公点统计。"
     elif reg_inactive:
-        verdict = "注册地非活跃·异地注册/挂靠核验关注"
+        verdict = "注册地址与实际办公地址待核对"
         level = "中关注"
         note = f"官方异地办公核验提示「{offsite.get('reg_activity_note', '注册地非活跃')}」，建议尽调或授信时实地走访实际活跃办公地并核验租赁合同。"
     elif offsite.get("is_nationwide_layout"):
-        verdict = "全国化多点实体运营（高实体真实度）"
+        verdict = "已发现跨地区办公记录"
         level = "正常参考"
         o_sum = str(offsite.get("summary") or "多省市实际办公活跃").rstrip("。；;")
-        note = f"{o_sum}；样本中实际办公入驻 {act_n}/{tot_n} 处，具备扎实线下实体支撑。"
+        note = f"{o_sum}；样本中有 {act_n}/{tot_n} 处标记为实际办公。"
     elif act_n > 0:
         verdict = "实体办公特征明确"
         level = "正常参考"
-        note = f"当前样本检出实际办公入驻 {act_n} 处、工商挂靠 {reg_n} 处；注册地与实际办公状态整体一致。"
+        note = f"已核查资料列有实际办公地址 {act_n} 处、工商登记地址 {reg_n} 处。"
     else:
-        verdict = "仅见工商注册记录·建议现场核实实体办公"
+        verdict = "仅有工商登记地址，实际办公场所待核实"
         level = "中关注"
         note = "当前明细以工商注册地址为主，未捕获多源实际办公/招聘轨迹，开展授信或大额签约前建议核验实际经营场所。"
 
@@ -412,9 +412,9 @@ def _build_building_comparison(
             if max_ent > 0 and r["total_enterprises"] == max_ent:
                 tags.append("载体体量最大")
             if r["is_accelerating_outflow"]:
-                tags.append("招商挖角/外溢窗口")
+                tags.append("企业净流出增加")
             elif "扩张" in r["yearbook_trend"] or "净流入" in r["yearbook_trend"]:
-                tags.append("高景气净流入")
+                tags.append("企业净流入")
             r["highlights"] = tags
             r["highlight_text"] = " · ".join(tags) if tags else "均衡备选载体"
     return rows
@@ -468,11 +468,11 @@ def _build_building_mode_playbooks(
         target_b = outflow_b or prestige_profiles[0]
         v0 = next((v for v in vacancy_rows if v.get("building") == target_b["building"]), {})
         cards.append({
-            "scenario": "近 3 年景气周期与空置/招商外溢研判",
+            "scenario": "近3年企业迁移与办公使用",
             "audience": "产业园招商 / 竞品挖角 / 资产运营",
             "signal": f"「{target_b['building']}」近 3 年趋势：{target_b['yearbook_trend']}（{target_b['yearbook_series']}）；实际办公占比 {v0.get('actual_office_ratio', '-')}，{v0.get('abnormal_or_inactive_hint', '-')}",
             "action": (
-                "载体处于高企加速净流出窗口，周边竞争园区与搬迁装修服务商可立即定向触达园内高企与专精特新客群承接外溢。"
+                "该园区的企业净流出增加。联系企业前，可先核实具体迁出企业及其办公需求。"
                 if outflow_b
                 else "结合实际办公占比与异常经营提示持续监测楼宇空置率，对稳态或扩张期园区重点推进配套增值服务与续租锁定。"
             ),
@@ -481,12 +481,12 @@ def _build_building_mode_playbooks(
 
     # 4. B2B Whole-Building Precision Floor-Sweeping
     if tenant_probes:
-        top_good = "、".join(str(x.get("name")) for x in good_probes[:3]) or "暂无无红线标讯租户"
+        top_good = "、".join(str(x.get("name")) for x in good_probes[:3]) or "暂无符合上述条件的租户"
         cards.append({
             "scenario": "B2B 整栋楼精准园区走访",
             "audience": "区域销售 / 银行 / SaaS / 财税 BD",
-            "signal": f"已对楼内重点实驻租户穿透 {len(tenant_probes)} 家：无红线高潜标讯客源 {len(good_probes)} 家（{top_good}），司法风险预警 {len(risk_probes)} 家",
-            "action": "直接导出配套 Excel 走访名录与 CSV，按「实际办公 + 无红线 + 有招投标活跃」优先上门拜访，跳过挂靠空壳与司法红线主体。",
+            "signal": f"已对楼内重点实驻租户穿透 {len(tenant_probes)} 家：有招投标记录且未发现需复核司法事项的企业 {len(good_probes)} 家（{top_good}），司法风险预警 {len(risk_probes)} 家",
+            "action": "优先联系已核实在园区办公且有招投标记录的企业。存在待核实司法事项的企业先核查记录状态。",
             "tone": "ok",
         })
 
@@ -509,12 +509,12 @@ def _build_building_mode_playbooks(
 
     # 6. L4 Tenant Default Risk & Renewal Quality Monitor
     if tenant_probes:
-        risk_names = "、".join(str(x.get("name")) for x in risk_probes[:2]) or "当前抽样租户均无司法红线"
+        risk_names = "、".join(str(x.get("name")) for x in risk_probes[:2]) or "当前抽样租户均无需复核的司法记录"
         cards.append({
             "scenario": "驻楼租户违约风控与续租质量监测",
             "audience": "资产运营 / 物业管理 / 商业保理",
-            "signal": f"关联司法核查检出 {len(risk_probes)}/{len(tenant_probes)} 家存在被执行/失信/限高提示（{risk_names}），另有 {len(good_probes)} 家无红线且招采活跃",
-            "action": "物业与招商运营应对红线租户提前核查租金履约与押金覆盖，同时对无红线且招投标活跃的高增长租户优先跟进扩租续约需求。",
+            "signal": f"关联司法核查检出 {len(risk_probes)}/{len(tenant_probes)} 家存在被执行/失信/限高提示（{risk_names}），另有 {len(good_probes)} 家有招采记录且未发现需复核的司法事项",
+            "action": "续租前可核对相关租户的租金支付与押金情况。有招投标记录的租户可另行询问扩租或续租需求。",
             "tone": "warn" if risk_probes else "ok",
         })
 
@@ -553,12 +553,12 @@ def _build_scenario_playbooks(
 
     # Scenario 2: B2B Floor-Sweeping Precision Prospecting
     if ext_probes:
-        top_good = "、".join(str(x.get("name")) for x in good_ext[:2]) or "暂无无红线标讯客源"
+        top_good = "、".join(str(x.get("name")) for x in good_ext[:2]) or "暂无符合上述条件的企业"
         cards.append({
             "scenario": "B2B 同楼宇精准走访拓客",
             "audience": "区域销售 / 线下 BD 团队",
-            "signal": f"外部驻楼客源穿透 {len(ext_probes)} 家：无红线高潜标讯客源 {len(good_ext)} 家（{top_good}）、风险预警 {len(risk_ext)} 家（已剔除自身及集团内部实体）",
-            "action": "导出配套 CSV/Excel 走访名录，按「无红线 + 有招投标活跃」优先上门拜访，跳过风险预警及集团内部自用主体以提升走访人效。",
+            "signal": f"外部驻楼客源穿透 {len(ext_probes)} 家：有招投标记录且未发现需复核司法事项的企业 {len(good_ext)} 家（{top_good}）、风险预警 {len(risk_ext)} 家（已剔除自身及集团内部实体）",
+            "action": "优先联系有招投标记录的非关联企业。存在待核实司法事项的企业先核查记录状态。",
             "tone": "ok",
         })
 
@@ -568,10 +568,10 @@ def _build_scenario_playbooks(
         outflow_b = next((p for p in prestige_profiles if p.get("is_accelerating_outflow")), None)
         target_b = outflow_b or best_b
         cards.append({
-            "scenario": "商办楼宇含金量评估与招商挖角",
+            "scenario": "商办楼宇配套与入驻企业评估与招商挖角",
             "audience": "产业园招商 / 商办经纪 / 企业选址",
             "signal": f"「{target_b['building']}」定级 {target_b['prestige_tier']}（{target_b['elite_summary']}）；近 3 年迁移趋势：{target_b['yearbook_trend']}（{target_b['yearbook_series']}）",
-            "action": "若楼宇处于加速净流出窗口，周边竞争载体可立即定向触达园内高企与专精特新租户承接外溢；若持续净流入则适合作为标杆选址参考。",
+            "action": "对净流出增加的楼宇，核实迁出企业及其办公需求。选址时将租金、硬件和近三年净流向一并比较。",
             "tone": "warn" if outflow_b else "navy",
         })
 
@@ -599,7 +599,7 @@ def _build_scenario_playbooks(
 
     # Scenario 6: Physical Substance & Offsite Shell Risk
     cards.append({
-        "scenario": "异地办公与空壳挂靠风控尽调",
+        "scenario": "注册地址与实际办公地址核对",
         "audience": "风控 / 信贷审批 / 采购准入",
         "signal": f"实体核验定级「{shell_risk['verdict']}」｜格局：{shell_risk['layout_pattern']}｜注册地：{shell_risk['reg_activity_note']}",
         "action": shell_risk["note"],
@@ -622,8 +622,12 @@ def _build_dry_run_forensics(
                 "settle_class": "实际办公入驻",
                 "industry": "软件和信息技术",
                 "risk_score": "89",
-                "risk_level": "正常参考",
-                "risk_flags": "暂无红线命中",
+                "risk_level": "已核查的公开资料中未发现相关记录",
+                "risk_flags": "已核查的公开司法资料中未发现相关事项",
+                "current_risk_flags": "近12月无新增",
+                "historical_risk_flags": "无历史涉诉",
+                "current_high_risk": False,
+                "has_historical_risk": False,
                 "bid_total": 14,
                 "sweep_priority": "高潜活跃客户（含标讯）",
                 "is_high_risk": False,
@@ -634,10 +638,14 @@ def _build_dry_run_forensics(
                 "settle_class": "工商注册入驻",
                 "industry": "商务服务",
                 "risk_score": "64",
-                "risk_level": "中关注",
-                "risk_flags": "被执行(1)、开庭(3)",
+                "risk_level": "高风险关注",
+                "risk_flags": "当前/近12月：近12月被执行(1)、近期开庭(2) ｜ 历史(12月前)：历史开庭(1)",
+                "current_risk_flags": "近12月被执行(1)、近期开庭(2)",
+                "historical_risk_flags": "历史开庭(1)",
+                "current_high_risk": True,
+                "has_historical_risk": True,
                 "bid_total": 0,
-                "sweep_priority": "风险预警（先核验后拜访）",
+                "sweep_priority": "需核实司法记录后再联系",
                 "is_high_risk": True,
             },
             {
@@ -646,8 +654,12 @@ def _build_dry_run_forensics(
                 "settle_class": "实际办公入驻",
                 "industry": "软件和信息技术",
                 "risk_score": "92",
-                "risk_level": "正常参考",
-                "risk_flags": "暂无红线命中",
+                "risk_level": "已核查的公开资料中未发现相关记录",
+                "risk_flags": "已核查的公开司法资料中未发现相关事项",
+                "current_risk_flags": "近12月无新增",
+                "historical_risk_flags": "无历史涉诉",
+                "current_high_risk": False,
+                "has_historical_risk": False,
                 "bid_total": 9,
                 "sweep_priority": "高潜活跃客户（含标讯）",
                 "is_high_risk": False,
@@ -663,7 +675,7 @@ def _build_dry_run_forensics(
                     "industry": "-",
                     "risk_score": "88",
                     "risk_level": "正常参考",
-                    "risk_flags": "暂无红线命中",
+                    "risk_flags": "已核查的公开司法资料中未发现相关事项",
                     "bid_total": 6,
                     "sweep_priority": "高潜活跃客户（含标讯）",
                     "is_high_risk": False,
@@ -752,7 +764,7 @@ def _build_dry_run_forensics(
                 "top500_count": 6,
                 "high_capital_ratio": "约 70.1%（推算）",
                 "mature_tenant_ratio": "约 73.1%（推算）",
-                "yearbook_trend": "持续扩张吸纳（高景气载体）",
+                "yearbook_trend": "持续净流入",
                 "yearbook_series": "2022年(+14) → 2023年(+15) → 2024年(+25)",
                 "is_accelerating_outflow": False,
                 "hardware_spec": "均租 210-260 元/㎡·月 ｜ 物业费 35 元/㎡·月 ｜ 楼层 地上 111 / 地下 5 ｜ 车位 共 1705 ｜ 商圈 珠江新城CBD",
@@ -781,11 +793,11 @@ def _build_dry_run_forensics(
             }
         ],
         "offsite_and_shell_risk": {
-            "verdict": "全国化多点实体运营（高实体真实度）",
+            "verdict": "已发现跨地区办公记录",
             "risk_level": "正常参考",
             "note": "多省市实际办公活跃，具备扎实线下实体支撑（样例演练）。",
             "reg_activity_note": "注册地与实际办公活跃区一致",
-            "layout_pattern": "多省市产研销异地协同布局",
+            "layout_pattern": "多省市办公",
             "active_province_count": 4,
             "active_city_count": 5,
             "active_district_count": 8,
@@ -795,12 +807,12 @@ def _build_dry_run_forensics(
             {
                 "scenario": "B2B 同楼宇精准走访拓客",
                 "audience": "区域销售 / 线下 BD 团队",
-                "signal": "已筛选无红线且有标讯活跃的外部驻楼客源，并自动隔离集团关联主体（样例演练）",
-                "action": "按无红线高潜标讯客源优先拜访，配合 Excel 路书推进线下触达。",
+                "signal": "已筛选有招投标记录且未发现需复核司法事项的外部企业，并自动隔离集团关联主体（样例演练）",
+                "action": "按有招投标记录且未发现需复核司法事项的企业优先拜访，配合 Excel 路书推进线下触达。",
                 "tone": "ok",
             },
             {
-                "scenario": "商办楼宇含金量评估与招商挖角",
+                "scenario": "商办楼宇配套与入驻企业评估与招商挖角",
                 "audience": "产业园招商 / 商办经纪 / 企业选址",
                 "signal": "广州周大福金融中心定级 S级·高密度科创/名企地标，高资本租户占比约 70.1%",
                 "action": "适合作为华南区域标杆选址及大客户高密集中拜访载体。",
@@ -808,7 +820,7 @@ def _build_dry_run_forensics(
             },
         ],
         "probe_errors": [],
-        "methodology": "【样例演练】执行驻楼行业锚定、楼宇含金量评估、3年迁移轨迹、驻场生态伙伴挖掘与空壳核验，并结合专项风控与招采数据核查重点驻楼企业。",
+        "methodology": "样例包含楼宇与入驻企业、近3年企业迁移、注册地址与实际办公地址，以及部分企业的司法和招投标记录。",
     }
 
 
@@ -923,7 +935,9 @@ def build_building_forensics(
             "actual_office_ratio": actual_ratio,
             "abnormal_or_inactive_hint": "；".join(hints) or "待补充存续统计",
             "yearbook_net_flow": f"{yb_traj['latest_summary']} ｜ 近3年：{yb_traj['series_text']}" if yb_traj["series_text"] != "-" else yb_traj["latest_summary"],
-            "risk_level": "空置/加速外流关注" if yb_traj["is_accelerating_outflow"] else ("空置/流失关注" if risk_flag else "健康活跃"),
+            "risk_level": "企业净流出增加" if yb_traj["is_accelerating_outflow"] else (
+                "经营异常、存续或迁移情况需复核" if risk_flag else "健康活跃"
+            ),
         })
 
     # 3. Same-building sibling / related-entity cluster detection (equity-verified + heuristic)
@@ -948,10 +962,10 @@ def build_building_forensics(
             seen_sets.add(frozenset(eq_uniq))
             sibling_clusters.append({
                 "building": bname,
-                "basis": "股权穿透实锤（同楼集团全资/控股实体）",
+                "basis": "工商股权记录确认（同楼集团全资/控股实体）",
                 "member_count": len(eq_uniq),
                 "members": "、".join(eq_uniq[:6]) + (f" 等{len(eq_uniq)}家" if len(eq_uniq) > 6 else ""),
-                "note": "经对外投资股权穿透实锤属同一集团内部关联实体，园区走访时已自动与外部潜在客源隔离",
+                "note": "工商股权记录显示为同一集团内的关联企业，走访名单单独列示。",
             })
 
         # 3b. Heuristic clustering: shared legal rep / phone / exact floor-room / brand prefix
@@ -1001,7 +1015,7 @@ def build_building_forensics(
                     "members": "、".join(uniq[:6]) + (f" 等{len(uniq)}家" if len(uniq) > 6 else ""),
                     "note": "同楼存在关联/兄弟主体线索，建议核验集团统一采购或关联办公归口",
                 })
-    sibling_clusters.sort(key=lambda x: (0 if "股权穿透实锤" in x.get("basis", "") else 1, -int(x["member_count"])))
+    sibling_clusters.sort(key=lambda x: (0 if "工商股权记录确认" in x.get("basis", "") else 1, -int(x["member_count"])))
     sibling_clusters = sibling_clusters[:12]
 
     # 4. L4 Tenant probes (strictly empty when deep_probe_enabled is False)
@@ -1060,6 +1074,7 @@ def build_building_forensics(
             "external_probed_tenants": len(ext_probes),
             "group_affiliate_tenants": len(aff_probes),
             "high_risk_tenants": sum(1 for x in ext_probes if x.get("is_high_risk")),
+            "historical_risk_tenants": sum(1 for x in ext_probes if (not x.get("is_high_risk")) and x.get("has_historical_risk")),
             "active_bid_tenants": sum(1 for x in ext_probes if int(x.get("bid_total") or 0) > 0),
             "onsite_partner_count": len(onsite_partners),
             "expansion_lead_count": len(expansion_leads),
@@ -1080,6 +1095,6 @@ def build_building_forensics(
         "methodology": (
             "楼宇载体直出模式：基于楼宇硬件、23类榜单名企、资本/年限分布、近3年迁移轨迹、跨城驻场伙伴与同楼集团集群建模，并通过专项数据能力完成重点租户风控与标讯核查。"
             if is_building_mode
-            else "基于清洗后数据执行楼宇含金量（榜单名企/资本/成熟度/硬件）、近3年迁移轨迹、异地驻场生态伙伴挖掘、招聘先导新址与空壳挂靠核验；全资子公司关联核查与驻楼风控/标讯核验均通过专项数据能力完成。"
+            else "基于清洗后数据执行楼宇配套与入驻企业（榜单名企/资本/成熟度/硬件）、近3年迁移轨迹、异地驻场生态伙伴挖掘、招聘披露地址及办公地址的核验；全资子公司关联核查与驻楼风控/标讯核验均通过专项数据能力完成。"
         ),
     }

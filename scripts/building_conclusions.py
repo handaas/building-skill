@@ -31,6 +31,8 @@ _PROTECTED_PHRASES = (
 )
 
 _PROTECTED_FEATURES = (
+    "办公地址规模",
+    "筛选地区办公地址规模",
     "司法记录核验",
     "关联投资与司法暴露",
     "扩张活动与司法暴露",
@@ -274,10 +276,10 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         top_scale = max(cmp_rows, key=lambda r: int(r.get("total_enterprises") or 0))
         out.append(_mk(
             "高关注" if any(r.get("is_accelerating_outflow") for r in cmp_rows) else "核心发现",
-            "高置信(全量统计)", 0.96, "多载体横向对标与选址优胜研判",
-            f"横向对标 {len(cmp_rows)} 栋目标楼宇/园区：科创名企浓度领先为「{top_tech['building']}」（高企 {top_tech['high_tech_count']} / 专精特新 {top_tech['giant_count']}），入驻体量最大为「{top_scale['building']}」（{top_scale['total_enterprises']:,} 家）",
+            "高置信(全量统计)", 0.96, "办公场所选址比较",
+            f"横向对标 {len(cmp_rows)} 栋目标楼宇/园区：高新技术及专精特新企业数量较多为「{top_tech['building']}」（高企 {top_tech['high_tech_count']} / 专精特新 {top_tech['giant_count']}），入驻体量最大为「{top_scale['building']}」（{top_scale['total_enterprises']:,} 家）",
             " · ".join(f"{r['building']}({r['prestige_tier']}/{r['highlight_text']})" for r in cmp_rows[:3]),
-            "建议企业选址优先锁定科创密度高且净流向稳健的载体；园区招商可针对加速净流出载体定向挖掘外溢客群",
+            "建议企业选址优先锁定科创密度高且净流向稳健的载体；可了解近期迁出企业的办公需求",
         ))
 
     vr = [x for x in (f.get("vacancy_and_risk") or []) if isinstance(x, Mapping) and str(x.get("risk_level") or "") != "健康活跃"]
@@ -286,10 +288,10 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         v0 = vr[0]
         v_ev = f"实际办公占比 {v0.get('actual_office_ratio', '-')}；{v0.get('abnormal_or_inactive_hint', '-')}；{v0.get('yearbook_net_flow', '-')}"
         out.append(_mk(
-            "中关注", conf, cs, "楼宇空置与存续健康预警",
-            f"检出 {len(vr)} 栋载体存在空置/异常或净流出关注（首项：「{v0.get('building') or '-'}」定级 {v0.get('risk_level')}）",
+            "中关注", conf, cs, "楼宇企业存续和迁移情况",
+            f"{len(vr)} 栋载体需复核企业经营异常、存续或迁移情况。首项为「{v0.get('building') or '-'}」，{v0.get('risk_level')}",
             v_ev,
-            "核查楼宇空置率、租户结构与周边竞争载体分流趋势，招商侧可定向触达外溢客群，选址侧需核验物业运营稳定性",
+            "向物业核实可出租面积及空置率，再比较实际入驻、企业迁移和租户结构",
         ))
     ae = core.get("affiliate_expansion") or {}
     if isinstance(ae, Mapping) and ae.get("enabled") and ae.get("probed"):
@@ -320,13 +322,13 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
             "高关注", "高置信(全量统计)", 0.94, "楼宇加速外流与高企招商窗口",
             f"「{op.get('building')}」定级 {op.get('prestige_tier')}（聚集 {op.get('elite_summary')}），但近 3 年呈加速净流出（{op.get('yearbook_series')}）",
             f"硬件参考：{op.get('hardware_spec')}；高资本租户占比 {op.get('high_capital_ratio')}、成熟租户占比 {op.get('mature_tenant_ratio')}",
-            "周边产业园招商、商办经纪与搬迁/IT集成服务商可立即定向挖掘该园区外溢的高企与专精特新客群",
+            "联系企业前，先核实迁出名单及办公场地、装修和搬迁需求",
         ))
     elif prestige_rows:
         bp = prestige_rows[0]
         if int(bp.get("high_tech_count") or 0) > 0 or int(bp.get("giant_count") or 0) > 0:
             out.append(_mk(
-                "核心发现", "高置信(全量统计)", 0.90, "商办楼宇含金量与名企密度",
+                "核心发现", "高置信(全量统计)", 0.90, "商办楼宇配套与入驻企业与名企密度",
                 f"「{bp.get('building')}」定级 {bp.get('prestige_tier')}（{bp.get('elite_summary')}），高资本租户占比 {bp.get('high_capital_ratio')}、成熟租户占比 {bp.get('mature_tenant_ratio')}",
                 f"近3年趋势：{bp.get('yearbook_trend')}（{bp.get('yearbook_series')}）",
                 "适合作为高密度大客户集中走访与标杆商办选址重点载体",
@@ -371,17 +373,17 @@ def _extract_findings(report: Mapping[str, Any]) -> List[Dict[str, Any]]:
         if is_building_mode:
             out.append(_mk(
                 "中关注" if risky else "核心发现", conf, cs, "驻楼租户违约风控与标讯核查",
-                f"对目标楼宇重点实驻租户穿透 {len(tp)} 家：检出司法红线预警 {len(risky)} 家、无红线招投标高活租户 {len(active_bid)} 家",
+                f"对目标楼宇重点实驻租户穿透 {len(tp)} 家：检出需复核的司法记录 {len(risky)} 家、有招投标记录且未发现需复核司法事项的租户 {len(active_bid)} 家",
                 "交叉核验楼内实驻企业公开司法风险与招采活跃度",
-                "招商运营侧应对红线租户提前核查履约续租风险；B2B 客户走访优先上门拜访无红线且招采活跃的高潜客户",
+                "续租前可核对相关租户的租金支付情况，商务走访可优先联系有招采记录且未发现需复核司法事项的企业",
             ))
         else:
             aff_note = f"（已自动识别隔离 {len(aff_tp)} 家集团内部关联实体）" if aff_tp else ""
             out.append(_mk(
                 "中关注" if risky else "核心发现", conf, cs, "驻楼企业风控与标讯核查",
-                f"穿透 {len(tp)} 家同楼驻楼企业{aff_note}：外部客源中检出司法风险预警 {len(risky)} 家、无红线高潜标讯客源 {len(active_bid)} 家",
+                f"穿透 {len(tp)} 家同楼驻楼企业{aff_note}：外部客源中检出司法风险预警 {len(risky)} 家、有招投标记录且未发现需复核司法事项的企业 {len(active_bid)} 家",
                 "交叉核验外部驻楼企业司法风险与招采记录，并结合股权关系隔离集团全资/控股实体",
-                "优先拜访同楼层招采活跃且无司法红线的外部企业，同步过滤风险预警与集团内部自用实体",
+                "优先联系有招采记录且未发现需复核司法事项的非关联企业",
             ))
     return out
 

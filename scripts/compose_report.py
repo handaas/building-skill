@@ -35,7 +35,8 @@ def html_to_pdf(h, p): return None
 
 
 
-from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, load_json_file, paid_call_scope, print_json
+from common import billing_unconfirmed
+from common import REPORT_BANNER, REPORT_TYPE, attach_pagination, call_tool_once, collect_detail_pages, json_dumps, large_page_plan, load_json_file, paid_call_scope, print_json
 import mcp_client
 from building_conclusions import synthesize_building_conclusions
 def prepare_draft(payload): return payload
@@ -61,6 +62,9 @@ T_FENCE = "building_bigdata_building_electronic_fence"
 T_YEARBOOK = "building_bigdata_building_yearbook"
 T_OFFSITE = "building_bigdata_offsite_office"
 T_RELOCATION = "building_bigdata_potential_relocation"
+T_LITIGATION = "building_bigdata_litigation_risk_profile"
+T_BIDDING = "building_bigdata_bidding_info"
+T_INVEST = "building_bigdata_enterprise_invest_info"
 
 
 def _available_tool_names() -> set[str]:
@@ -75,19 +79,73 @@ def _safe_filename(name: str) -> str:
     return (cleaned or "目标企业")[:40]
 
 
+def detect_analysis_mode(payload: Mapping[str, Any]) -> str:
+    """Resolve canonical analysis mode across all 5 building-skill scenarios."""
+    subj = payload.get("subject") if isinstance(payload.get("subject"), Mapping) else {}
+    ds = payload.get("data_source") if isinstance(payload.get("data_source"), Mapping) else {}
+    ds_en = ds.get("enabled_modules") if isinstance(ds.get("enabled_modules"), Mapping) else {}
+    core = payload.get("core_analysis") if isinstance(payload.get("core_analysis"), Mapping) else {}
+    bs = core.get("building_sweep") if isinstance(core.get("building_sweep"), Mapping) else {}
+    bf = core.get("building_forensics") if isinstance(core.get("building_forensics"), Mapping) else {}
+    if core.get("footprint_expansion"):
+        return "footprint"
+    for cand in (
+        subj.get("analysis_mode"),
+        bs.get("analysis_mode"),
+        ds_en.get("analysis_mode"),
+        ds.get("scenario_mode"),
+        core.get("scenario_mode"),
+        core.get("analysis_mode"),
+        bf.get("analysis_mode"),
+    ):
+        val = str(cand or "").strip().lower()
+        if val in ("footprint", "building_compare", "enterprise", "building", "region_scan"):
+            return val
+    return "enterprise"
+
+
 def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> List[Dict[str, str]]:
-    """Produce offline GIS/HUD Sweep HTML + Mode-native Excel directory workbook."""
+    """Produce V3 confirmed mode-specific deliverables (HTML看板 + Word专报 + mode-gated Excel)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject = payload.get("subject") or {}
     core = payload.setdefault("core_analysis", {})
-    if "building_sweep" not in core:
-        core["building_sweep"] = build_building_sweep_model(
-            payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run"))
-        )
-    mode = str(subject.get("analysis_mode") or "enterprise")
-    is_building_mode = mode in ("building", "building_compare", "region_scan")
+    mode = detect_analysis_mode(payload)
     raw_label = str(subject.get("enterprise") or subject.get("target_name") or subject.get("matchKeyword") or subject.get("match_raw") or "目标分析")
     safe_name = _safe_filename(raw_label)
+
+    # Mode: footprint -> HTML看板 + Word专报 (Excel, MD, PDF retired in V3)
+    if mode == "footprint":
+        from building_scenarios import get_scenario_meta
+        from deliver_building_scenarios import (
+            build_footprint_docx,
+            render_footprint_cockpit_html,
+        )
+
+        meta = get_scenario_meta("footprint")
+        html_path = out_dir / f"{meta['html_prefix']}_{safe_name}.html"
+        docx_path = out_dir / f"{meta['docx_prefix']}_{safe_name}.docx"
+
+        cockpit_html = render_footprint_cockpit_html(payload)
+        html_path.write_text(cockpit_html, encoding="utf-8")
+        build_footprint_docx(payload, docx_path, cockpit_html=cockpit_html)
+        deliverables = [
+            {"kind": "hud_html", "title": meta["html_prefix"], "path": str(html_path)},
+            {"kind": "docx", "title": meta["docx_prefix"], "path": str(docx_path)},
+        ]
+        payload["deliverables"] = deliverables
+        return deliverables
+
+    if "building_sweep" not in core:
+        core["building_sweep"] = build_building_sweep_model(
+            payload, dry_run=bool((payload.get("data_source") or {}).get("dry_run")), analysis_mode=mode
+        )
+
+    from deliver_building_docx import DOCX_MODE_META, build_mode_docx
+
+    docx_meta = DOCX_MODE_META.get(mode, DOCX_MODE_META["enterprise"])
+    is_building_mode = mode in ("building", "building_compare", "region_scan")
+    emit_xlsx = mode in ("enterprise", "building", "region_scan")
+
     if is_building_mode:
         hud_path = out_dir / f"楼宇资产与园区走访看板_{safe_name}.html"
         xlsx_path = out_dir / f"楼宇资产与园区走访台账_{safe_name}.xlsx"
@@ -98,12 +156,20 @@ def generate_deliverables(payload: Dict[str, Any], out_dir: pathlib.Path) -> Lis
         xlsx_path = out_dir / f"客户走访与写字楼驻楼名录_{safe_name}.xlsx"
         hud_title = "办公网点与园区走访看板"
         xlsx_title = "客户走访与写字楼驻楼名录"
-    hud_path.write_text(render_sweep_hud_html(payload), encoding="utf-8")
-    build_building_workbook(payload, xlsx_path)
-    deliverables = [
+
+    docx_path = out_dir / f"{docx_meta['docx_prefix']}_{safe_name}.docx"
+    hud_html = render_sweep_hud_html(payload)
+    hud_path.write_text(hud_html, encoding="utf-8")
+    build_mode_docx(payload, docx_path, mode=mode, cockpit_html=hud_html)
+
+    deliverables: List[Dict[str, str]] = [
         {"kind": "hud_html", "title": hud_title, "path": str(hud_path)},
-        {"kind": "xlsx", "title": xlsx_title, "path": str(xlsx_path)},
+        {"kind": "docx", "title": docx_meta["docx_prefix"], "path": str(docx_path)},
     ]
+    if emit_xlsx:
+        build_building_workbook(payload, xlsx_path)
+        deliverables.append({"kind": "xlsx", "title": xlsx_title, "path": str(xlsx_path)})
+
     payload["deliverables"] = deliverables
     return deliverables
 
@@ -205,6 +271,9 @@ def _int(value: Any) -> Optional[int]:
 def _safe_call(tool: str, arguments: Dict[str, Any]) -> Any:
     try:
         result = call_tool_once(mcp_client.call_tool, tool, arguments)
+        pending = billing_unconfirmed(result)
+        if pending:
+            return pending
         # Detect API error responses (405, etc.) and return error marker
         if _is_api_error(result):
             return {"_error": "API错误", "_raw": result}
@@ -317,7 +386,7 @@ def build_caliber(subject: Mapping[str, Any]) -> Dict[str, Any]:
             "match_type": match_type_map.get(mode, "按目标楼宇/园区载体直接穿透"),
             "data_scope": "、".join(products),
             "products": products,
-            "limit": "楼宇基础参数、统计分布、历年迁入迁出与驻楼名录均来自公开商业载体大数据，驻楼明细按分页预算覆盖近期高关联样本，实地招商/园区走访建议结合现场核验。",
+            "limit": "楼宇基础参数、统计分布、历年迁入迁出与驻楼名录均来自公开商业载体大数据，驻楼明细按本次采集范围展示样本，实地招商/园区走访建议结合现场核验。",
         }
     kw_labels = {"name": "企业名称", "socialCreditCode": "统一社会信用代码", "regNumber": "注册号", "nameId": "企业ID"}
     kw_cn = kw_labels.get(str(subject.get("keywordType") or "name"), str(subject.get("keywordType") or "企业名称"))
@@ -338,6 +407,7 @@ _SWEEP_PRODUCT_MAP = {
     "yearbook": {"name": "楼宇企业迁移年鉴", "product_id": "6786528b1677add9f93435d2"},
     "offsite": {"name": "企业异地办公识别", "product_id": "6858d2f89ae50a5069dfe24c"},
     "relocation": {"name": "企业潜在迁址预测", "product_id": "6858f58f7f2b43f4f50bc94f"},
+    "litigation": {"name": "企业诉讼风险概况", "product_id": "66bb1aa834d3cd3e43928163"},
 }
 
 
@@ -883,6 +953,23 @@ def build_dry_run_payload(
         "sweep_enabled": bool(enable_sweep),
         "affiliate_expand_enabled": bool(affiliate_expand),
     }
+    from risk_time_split import analyze_risk_bundle_dual
+    report["risk_dual_track"] = analyze_risk_bundle_dual(
+        litigation_profile={
+            "edTotal": 0,
+            "limitedTotal": 0,
+            "enforcementTotal": 2,
+            "enforcementList": [
+                {"efCaseCreateTime": "2023-05-12", "efCaseNumberDetail": "(2023)粤03执401号"},
+                {"efCaseCreateTime": "2022-08-19", "efCaseNumberDetail": "(2022)粤03执118号"},
+            ],
+            "jdTotal": 5,
+            "jdList": [
+                {"jdPublishDate": "2026-09-10", "jdCaseNumber": "(2026)粤03民初204号"},
+                {"jdPublishDate": "2024-03-18", "jdCaseNumber": "(2024)粤03民终12号"},
+            ],
+        }
+    )
     report.setdefault("subject", {})["analysis_mode"] = "enterprise"
     report["subject"]["mode_label"] = MODE_LABELS["enterprise"]
     return synthesize_building_conclusions(report)
@@ -1100,12 +1187,14 @@ def _collect_sweep_data(
     building_id: Optional[str],
     sweep_top: int,
     page_size: int,
+    max_pages: int = 6,
     subject: Dict[str, Any],
-) -> tuple[List[Dict[str, Any]], Any, Any]:
-    """Activate idle 5 building sweep tools + runtime-probe 2 incremental tools."""
+) -> tuple[List[Dict[str, Any]], Any, Any, bool]:
+    """Activate idle 5 building sweep tools + runtime-probe 2 incremental tools (with full multi-page resident pagination)."""
     avail = _available_tool_names()
     used: List[str] = []
     sweep_page = min(max(page_size, 1), 10)  # building MCP enforces <= 10
+    res_max_pages = max(1, int(max_pages))
 
     basic_by_id: Dict[str, Dict[str, Any]] = {}
     for row in _first_list(building):
@@ -1138,7 +1227,16 @@ def _collect_sweep_data(
             used.append("resident_dist")
 
         residents_raw = (
-            _safe_call(T_RESIDENT_DETAILS, {"matchKeyword": eid, "pageIndex": 1, "pageSize": sweep_page})
+            collect_detail_pages(
+                _safe_call,
+                T_RESIDENT_DETAILS,
+                {"matchKeyword": eid, "pageSize": sweep_page},
+                get_rows=_first_list,
+                get_total=_safe_total,
+                is_error=_is_api_error,
+                max_pages=res_max_pages,
+                page_plan=large_page_plan,
+            )
             if (not avail or T_RESIDENT_DETAILS in avail)
             else {}
         )
@@ -1165,6 +1263,8 @@ def _collect_sweep_data(
             "fence": fence if isinstance(fence, dict) and not _is_api_error(fence) else {},
             "yearbook": yearbook if isinstance(yearbook, dict) and not _is_api_error(yearbook) else {},
             "residents": _first_list(residents_raw),
+            "residents_total": _int(_safe_total(residents_raw)),
+            "_residents_raw": residents_raw if isinstance(residents_raw, dict) else {},
         }
         swept_buildings.append(b_entry)
 
@@ -1176,15 +1276,18 @@ def _collect_sweep_data(
             used.append("offsite")
 
     reloc_raw = None
+    relocation_empty = False
     if T_RELOCATION in avail:
         res_rel = _safe_call(T_RELOCATION, {"matchKeyword": enterprise, "keywordType": keyword_type})
         if not _is_api_error(res_rel):
             reloc_raw = res_rel
             used.append("relocation")
+        else:
+            relocation_empty = True
 
     if used:
         subject["sweep_products"] = used
-    return swept_buildings, offsite_raw, reloc_raw
+    return swept_buildings, offsite_raw, reloc_raw, relocation_empty
 
 
 @paid_call_scope
@@ -1194,7 +1297,7 @@ def build_payload(
     address: Optional[str],
     page_size: int,
     property_type: Optional[str],
-    max_pages: int = 1,
+    max_pages: int = 6,
     *,
     building_id: Optional[str] = None,
     sweep_top: int = 2,
@@ -1274,8 +1377,10 @@ def build_payload(
     swept_buildings = None
     offsite_raw = None
     reloc_raw = None
+    relocation_empty = False
+    raw_swept_for_pag: List[Dict[str, Any]] = []
     if enable_sweep:
-        raw_swept, offsite_raw, reloc_raw = _collect_sweep_data(
+        raw_swept, offsite_raw, reloc_raw, relocation_empty = _collect_sweep_data(
             enterprise,
             keyword_type,
             details,
@@ -1283,17 +1388,37 @@ def build_payload(
             building_id=building_id,
             sweep_top=sweep_top,
             page_size=page_size,
+            max_pages=max_pages,
             subject=subject,
         )
+        raw_swept_for_pag = list(raw_swept)
         swept_buildings, sw_auds = clean_swept_buildings(raw_swept)
         hygiene_audits.extend(sw_auds)
+
+    # Enterprise-level Current vs Historical litigation dual-track risk split (single-MCP closed loop)
+    from risk_time_split import analyze_risk_bundle_dual
+    ent_lit_raw = _safe_call(T_LITIGATION, {"matchKeyword": enterprise, "keywordType": keyword_type})
+    ent_risk_dual = (
+        analyze_risk_bundle_dual(litigation_profile=ent_lit_raw)
+        if isinstance(ent_lit_raw, dict) and not _is_api_error(ent_lit_raw)
+        else {}
+    )
+    if ent_risk_dual:
+        ent_risk_dual["scope_label"] = f"目标企业主体（{enterprise}）"
+        subject.setdefault("sweep_products", [])
+        if "litigation" not in subject["sweep_products"]:
+            subject["sweep_products"].append("litigation")
 
     data_hygiene = summarize_hygiene(hygiene_audits)
 
     core = build_core_analysis(details, stats, building, filtered=bool(address), market_building_query=market_building_query)
     metrics = build_metrics(details, stats, building, profile, filtered=bool(address), market_building_query=market_building_query)
     report = apply_content_review(_assemble(subject, core, metrics, dry_run=False, profile=profile, tool_errors=_failed_tools({"企业办公地址详情": details, "企业办公地址统计": stats, "楼宇查询": building})))
-    report = attach_pagination(report, {"办公地址明细": details, "楼宇查询": building})
+    pag_sources: Dict[str, Any] = {"办公地址明细": details, "楼宇查询": building}
+    for sb in raw_swept_for_pag:
+        if isinstance(sb.get("_residents_raw"), dict) and sb["_residents_raw"].get("_pagination"):
+            pag_sources[f"驻楼明细({sb.get('estateName') or sb.get('estateId')})"] = sb["_residents_raw"]
+    report = attach_pagination(report, pag_sources)
     sweep_model = build_building_sweep_model(
         report,
         swept_buildings=swept_buildings if enable_sweep else [],
@@ -1355,7 +1480,13 @@ def build_payload(
         dry_run=False,
     )
     report["core_analysis"]["building_forensics"] = forensics
+    if ent_risk_dual and (ent_risk_dual.get("current_items") or ent_risk_dual.get("historical_items")):
+        report["risk_dual_track"] = ent_risk_dual
+    elif isinstance((probe_result or {}).get("risk_dual_track"), dict) and (probe_result or {}).get("risk_dual_track"):
+        report["risk_dual_track"] = probe_result["risk_dual_track"]
     report.setdefault("data_source", {})["data_hygiene"] = data_hygiene
+    if relocation_empty or not sweep_model.get("relocation_signals"):
+        report["data_source"]["relocation_status"] = "empty"
     report["data_source"]["enabled_modules"] = {
         "analysis_mode": "enterprise",
         "deep_probe_enabled": bool(deep_probe),
@@ -1496,7 +1627,7 @@ def _discover_regional_carriers_live(
     property_type: Optional[str],
     *,
     keyword: Optional[str] = None,
-    max_pages: int = 1,
+    max_pages: int = 6,
 ) -> tuple[List[Dict[str, Any]], int, Optional[int]]:
     """Multi-channel regional carrier recall: broad city pages + archetype seed probes + geo verification + scale rank."""
     raw_rows: List[Dict[str, Any]] = []
@@ -1628,6 +1759,7 @@ def _sweep_explicit_buildings(
                 get_total=_safe_total,
                 is_error=_is_api_error,
                 max_pages=max(1, max_pages),
+                page_plan=large_page_plan,
             )
             if (not avail or T_RESIDENT_DETAILS in avail)
             else {}
@@ -1656,6 +1788,7 @@ def _sweep_explicit_buildings(
             "yearbook": yearbook if isinstance(yearbook, dict) and not _is_api_error(yearbook) else {},
             "residents": _first_list(residents_raw),
             "residents_total": _int(_safe_total(residents_raw)),
+            "_residents_raw": residents_raw if isinstance(residents_raw, dict) else {},
         })
 
     if used:
@@ -1797,7 +1930,7 @@ def _build_building_mode_core_and_metrics(
         metrics: List[Dict[str, Any]] = [
             {"label": "区域在册载体总量", "value": f"{region_funnel['region_total']:,} 个", "hint": "目标区域同类型全部在册楼盘/园区总量"},
             {"label": "优选去重载体名录", "value": f"{len(cand_table)} 个", "hint": f"覆盖 {len(dist_list)} 个区县 · 百企以上高密度载体 {scale_100} 个"},
-            {"label": "头部标杆深度体检", "value": f"{len(swept)} 栋", "hint": f"覆盖公开入驻 {total_ents:,} 家（实际办公 {total_off:,} 家）" if total_ents else "涵盖硬件参数、租户结构与迁移年鉴"},
+            {"label": "重点核查的楼宇", "value": f"{len(swept)} 栋", "hint": f"覆盖公开入驻 {total_ents:,} 家（实际办公 {total_off:,} 家）" if total_ents else "涵盖硬件参数、租户结构与迁移年鉴"},
             {"label": "标杆载体科创密度", "value": f"高企 {total_ht} · 专精特新 {total_giant}", "hint": "头部深度体检载体榜单名企全量统计汇总"},
             {"label": "已采驻楼走访名录", "value": f"{len(residents)} 家", "hint": f"含跨城驻场企业 {onsite_n} 家"},
             {"label": "主力锚定业态", "value": str(fkpis.get("anchor_industry") or "-"), "hint": f"行业 CR3：{fkpis.get('industry_cr3_pct') or '-'}"},
@@ -1850,7 +1983,7 @@ def build_building_mode_payload(
     intent: Mapping[str, Any],
     *,
     page_size: int = 10,
-    max_pages: int = 1,
+    max_pages: int = 6,
     sweep_top: Optional[int] = None,
     deep_probe: bool = True,
     probe_top: int = 10,
@@ -2044,6 +2177,7 @@ def build_building_mode_payload(
         "executive_summary": [abstract[:140]],
         "metrics": metrics,
         "caliber": build_caliber(subject),
+        "risk_dual_track": dict((probe_result or {}).get("risk_dual_track") or {}),
         "core_analysis": core,
         "representative_records": rep_records,
         "insights": [],
@@ -2063,6 +2197,12 @@ def build_building_mode_payload(
             "quality_report": quality,
         },
     }
+    b_pag_sources: Dict[str, Any] = {}
+    for sb in raw_swept:
+        if isinstance(sb.get("_residents_raw"), dict) and sb["_residents_raw"].get("_pagination"):
+            b_pag_sources[f"驻楼明细({sb.get('estateName') or sb.get('estateId')})"] = sb["_residents_raw"]
+    if b_pag_sources:
+        report = attach_pagination(report, b_pag_sources)
     return synthesize_building_conclusions(report)
 
 
@@ -2170,6 +2310,23 @@ def build_building_dry_run_payload(
         subject, sweep_model, forensics, cand_rows, upstream_candidate_total=dry_upstream_tot,
     )
     data_hygiene = summarize_hygiene([])
+    from risk_time_split import analyze_risk_bundle_dual
+    dry_dual = analyze_risk_bundle_dual(
+        litigation_profile={
+            "edTotal": 0,
+            "limitedTotal": 0,
+            "enforcementTotal": 2,
+            "enforcementList": [
+                {"efCaseCreateTime": "2026-08-12", "efCaseNumberDetail": "(2026)粤03执512号"},
+                {"efCaseCreateTime": "2023-10-04", "efCaseNumberDetail": "(2023)粤03执109号"},
+            ],
+            "caKaitingTotal": 3,
+            "caKaitingList": [
+                {"caRelatedCaseNumber": "(2026)粤03民初88号"},
+                {"caRelatedCaseNumber": "(2023)粤03民初412号"},
+            ],
+        }
+    )
     report: Dict[str, Any] = {
         "report_type": REPORT_TYPE,
         "title": f"{target_display} · {MODE_LABELS.get(mode, '楼宇深度分析报告')}",
@@ -2180,6 +2337,7 @@ def build_building_dry_run_payload(
         "executive_summary": [abstract[:140]],
         "metrics": metrics,
         "caliber": build_caliber(subject),
+        "risk_dual_track": dry_dual,
         "core_analysis": core,
         "representative_records": [],
         "insights": [],
@@ -2202,13 +2360,87 @@ def build_building_dry_run_payload(
     return synthesize_building_conclusions(report)
 
 
+@paid_call_scope
+def build_footprint_mode_payload(
+    raw: str,
+    keyword_type: str = "name",
+    page_size: int = 10,
+    max_pages: int = 6,
+) -> Dict[str, Any]:
+    """End-to-end live single-MCP pipeline for `--mode footprint` (National Offsite & Cross-Province Expansion)."""
+    from building_scenarios import assemble_footprint_payload, build_footprint_expansion_model
+
+    if isinstance(max_pages, bool) or not isinstance(max_pages, int) or max_pages < 1:
+        raise ValueError("max_pages 必须为正整数")
+    office_ps = min(max(int(page_size), 1), 10)
+    resolved = resolve_enterprise_name(raw)
+    enterprise = resolved["enterprise"] or raw.strip()
+    profile = resolved.get("profile")
+    if not profile and enterprise:
+        fuzzy = _safe_call(T_FUZZY, {"matchKeyword": enterprise, "pageSize": 1})
+        profile = _extract_profile(_first_record(fuzzy))
+
+    mk_args: Dict[str, Any] = {"matchKeyword": enterprise, "keywordType": keyword_type}
+
+    offsite_raw = _safe_call(T_OFFSITE, mk_args)
+    stats_raw = _safe_call(T_OFFICE_STATS, mk_args)
+    details_raw = collect_detail_pages(
+        _safe_call,
+        T_OFFICE_DETAILS,
+        {"matchKeyword": enterprise, "keywordType": keyword_type, "pageSize": office_ps},
+        get_rows=_first_list,
+        get_total=_safe_total,
+        is_error=_is_api_error,
+        max_pages=max_pages,
+    )
+    invest_raw = _safe_call(T_INVEST, {"keyword": enterprise})
+    bidding_raw = collect_detail_pages(
+        _safe_call,
+        T_BIDDING,
+        {"matchKeyword": enterprise, "keywordType": keyword_type, "pageSize": 50},
+        get_rows=_first_list,
+        get_total=_safe_total,
+        is_error=_is_api_error,
+        max_pages=max_pages,
+    )
+    litigation_raw = _safe_call(T_LITIGATION, mk_args)
+    relocation_raw = _safe_call(T_RELOCATION, mk_args)
+
+    pag_info: Dict[str, Any] = {}
+    if isinstance(details_raw, dict) and isinstance(details_raw.get("_pagination"), dict):
+        pag_info["办公地址明细"] = details_raw["_pagination"]
+    if isinstance(bidding_raw, dict) and isinstance(bidding_raw.get("_pagination"), dict):
+        pag_info["区域招投标记录"] = bidding_raw["_pagination"]
+
+    model = build_footprint_expansion_model(
+        enterprise=enterprise,
+        profile=profile,
+        offsite_raw=offsite_raw,
+        office_stats_raw=stats_raw,
+        office_details_raw=details_raw,
+        invest_raw=invest_raw,
+        bidding_raw=bidding_raw,
+        litigation_raw=litigation_raw,
+        relocation_raw=relocation_raw,
+        pagination_info=pag_info,
+        dry_run=False,
+    )
+    return assemble_footprint_payload(model, dry_run=False)
+
+
 # --------------------------------------------------------------------------- #
 # CLI
 # --------------------------------------------------------------------------- #
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Compose a building/enterprise spatial intelligence report via building-mcp-server (auto-detects Enterprise / Single Building / Multi-Building Compare / Region Scan modes)."
+        description="Compose a building/enterprise spatial intelligence report via building-mcp-server (auto-detects Enterprise / Single Building / Multi-Building Compare / Region Scan / Footprint modes)."
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["auto", "enterprise", "building", "building_compare", "region_scan", "footprint"],
+        default="auto",
+        help="显式指定分析模式（默认 auto 自动路由；footprint 为全国异地办公与跨省扩张足迹专项）",
     )
     parser.add_argument("--query", default=None, help="客户原始需求或分析对象（自动识别切换：企业网点 / 单楼宇深挖 / 多楼宇对比 / 区域园区筛选）")
     parser.add_argument("--enterprise", default=None, help="显式指定企业全称或关键词（进入企业网点与全资穿透模式）")
@@ -2224,7 +2456,7 @@ def main() -> None:
     parser.add_argument("--affiliate-top", type=int, default=None, help="全资运营子公司空间穿透数量上限（默认自适应：母体<15条查6家，≥15条查4家）")
     parser.add_argument("--no-affiliate-expand", action="store_true", help="关闭全资运营子公司网点穿透扩展，交付物彻底隐藏全资子公司穿透板块")
     parser.add_argument("--page-size", type=int, default=10, help="明细分页大小（最多 10）")
-    parser.add_argument("--max-pages", type=int, default=1, help="规划的明细付费调用页数上限，默认1；先按 total 估算，只有必要且已授权时提高")
+    parser.add_argument("--max-pages", type=int, default=6, help="规划的明细付费调用页数上限，默认 6")
     parser.add_argument("--dry-run", action="store_true", help="不调用真实 MCP，使用样例数据组装报告骨架")
     parser.add_argument("--output", help="输出 JSON 路径；省略则打印到 stdout")
     parser.add_argument("--report-output", help="同时输出 HTML 报告（.html）与 Markdown 报告（.md）")
@@ -2235,76 +2467,95 @@ def main() -> None:
     if args.max_pages is not None and args.max_pages < 1:
         raise SystemExit("--max-pages 必须为正整数")
 
-    try:
-        intent = infer_analysis_intent(
-            query=args.query,
-            enterprise=args.enterprise,
-            building=args.building,
-            building_id=args.building_id,
-            address=args.address,
-            property_type=args.property_type,
-        )
-    except ValueError as exc:
-        raise SystemExit(str(exc))
-
-    sweep_on = not args.no_sweep
-    deep_on = not args.no_deep_probe
-    aff_on = not args.no_affiliate_expand
-    mode = intent["mode"]
-
-    # Live disambiguation for ambiguous short queries without suffixes (e.g. "张江高科" / "国贸")
-    if not args.dry_run and mode == "enterprise" and intent.get("ambiguous_fallback") and intent.get("enterprise"):
-        ent_try = resolve_enterprise_name(intent["enterprise"])
-        if not ent_try.get("resolved"):
-            b_cands, _, _ = _search_building_candidates_live(intent["enterprise"], address=intent.get("address"), max_scan_pages=1, page_size=5)
-            if b_cands and (_int(b_cands[0].get("estateEnterpriseCount")) or 0) >= 15:
-                mode = "building"
-                intent["mode"] = "building"
-                intent["mode_label"] = MODE_LABELS["building"]
-                intent["buildings"] = [intent["enterprise"]]
-                intent["enterprise"] = None
-                intent["reason"] = f"企业全称未唯一解析，自动改道命中楼宇载体「{b_cands[0].get('estateName')}」（入驻 {b_cands[0].get('estateEnterpriseCount')} 家）"
-
-    if mode in ("building", "building_compare", "region_scan"):
+    if args.mode == "footprint":
+        from building_scenarios import build_footprint_dry_run_payload
+        fp_ent = (args.enterprise or args.query or "").strip()
+        if not fp_ent and not args.dry_run:
+            raise SystemExit("--mode footprint 需要指定 --enterprise 或 --query 企业名称")
         if args.dry_run:
-            payload = build_building_dry_run_payload(intent, deep_probe=deep_on)
+            payload = build_footprint_dry_run_payload(fp_ent or "示例科技集团有限公司")
         else:
-            payload = build_building_mode_payload(
-                intent,
+            payload = build_footprint_mode_payload(
+                fp_ent,
+                keyword_type=args.keyword_type,
                 page_size=args.page_size,
                 max_pages=args.max_pages,
-                sweep_top=args.sweep_top,
-                deep_probe=deep_on,
-                probe_top=max(0, int(args.probe_top)),
             )
     else:
-        ent_target = intent["enterprise"] or ""
-        b_id_single = intent["building_ids"][0] if intent["building_ids"] else None
-        if args.dry_run:
-            payload = build_dry_run_payload(
-                ent_target,
-                args.keyword_type,
-                enable_sweep=sweep_on,
-                deep_probe=deep_on,
-                affiliate_expand=aff_on,
+        try:
+            intent = infer_analysis_intent(
+                query=args.query,
+                enterprise=args.enterprise,
+                building=args.building,
+                building_id=args.building_id,
+                address=args.address,
+                property_type=args.property_type,
             )
+        except ValueError as exc:
+            raise SystemExit(str(exc))
+
+        if args.mode != "auto":
+            intent["mode"] = args.mode
+            intent["mode_label"] = MODE_LABELS.get(args.mode, intent.get("mode_label", ""))
+
+        sweep_on = not args.no_sweep
+        deep_on = not args.no_deep_probe
+        aff_on = not args.no_affiliate_expand
+        mode = intent["mode"]
+
+        # Live disambiguation for ambiguous short queries without suffixes (e.g. "张江高科" / "国贸")
+        if not args.dry_run and mode == "enterprise" and intent.get("ambiguous_fallback") and intent.get("enterprise"):
+            ent_try = resolve_enterprise_name(intent["enterprise"])
+            if not ent_try.get("resolved"):
+                b_cands, _, _ = _search_building_candidates_live(intent["enterprise"], address=intent.get("address"), max_scan_pages=1, page_size=5)
+                if b_cands and (_int(b_cands[0].get("estateEnterpriseCount")) or 0) >= 15:
+                    mode = "building"
+                    intent["mode"] = "building"
+                    intent["mode_label"] = MODE_LABELS["building"]
+                    intent["buildings"] = [intent["enterprise"]]
+                    intent["enterprise"] = None
+                    intent["reason"] = f"企业全称未唯一解析，自动改道命中楼宇载体「{b_cands[0].get('estateName')}」（入驻 {b_cands[0].get('estateEnterpriseCount')} 家）"
+
+        if mode in ("building", "building_compare", "region_scan"):
+            if args.dry_run:
+                payload = build_building_dry_run_payload(intent, deep_probe=deep_on)
+            else:
+                payload = build_building_mode_payload(
+                    intent,
+                    page_size=args.page_size,
+                    max_pages=args.max_pages,
+                    sweep_top=args.sweep_top,
+                    deep_probe=deep_on,
+                    probe_top=max(0, int(args.probe_top)),
+                )
         else:
-            payload = build_payload(
-                ent_target,
-                args.keyword_type,
-                intent.get("address"),
-                args.page_size,
-                intent.get("property_type"),
-                args.max_pages,
-                building_id=b_id_single,
-                sweep_top=int(args.sweep_top) if args.sweep_top is not None else 2,
-                enable_sweep=sweep_on,
-                deep_probe=deep_on,
-                probe_top=max(0, int(args.probe_top)),
-                affiliate_expand=aff_on,
-                affiliate_top=args.affiliate_top,
-            )
-        payload.setdefault("subject", {})["intent_reason"] = intent.get("reason", "")
+            ent_target = intent["enterprise"] or ""
+            b_id_single = intent["building_ids"][0] if intent["building_ids"] else None
+            if args.dry_run:
+                payload = build_dry_run_payload(
+                    ent_target,
+                    args.keyword_type,
+                    enable_sweep=sweep_on,
+                    deep_probe=deep_on,
+                    affiliate_expand=aff_on,
+                )
+            else:
+                payload = build_payload(
+                    ent_target,
+                    args.keyword_type,
+                    intent.get("address"),
+                    args.page_size,
+                    intent.get("property_type"),
+                    args.max_pages,
+                    building_id=b_id_single,
+                    sweep_top=int(args.sweep_top) if args.sweep_top is not None else 2,
+                    enable_sweep=sweep_on,
+                    deep_probe=deep_on,
+                    probe_top=max(0, int(args.probe_top)),
+                    affiliate_expand=aff_on,
+                    affiliate_top=args.affiliate_top,
+                )
+            payload.setdefault("subject", {})["intent_reason"] = intent.get("reason", "")
 
     payload = prepare_draft(payload)
 

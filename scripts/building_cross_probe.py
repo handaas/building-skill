@@ -15,6 +15,8 @@ import pathlib
 import sys
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
+from mcp_server_wrapper import local_stdio_env
+
 
 # 单 MCP 闭环配置：生产环境严格仅连接当前 Skill 专属 MCP 服务（building-mcp-server）；
 # 仅在研发测试阶段显式设置 HANDAAS_ALLOW_EXPERIMENTAL_CROSS_MCP=1 时才允许跨源实验探查。
@@ -94,13 +96,8 @@ def _get_connection(domain: str = "own") -> Optional[Dict[str, str]]:
     return _get_experimental_connection(domain)
 
 
-def _resolve_wrapper_path() -> Optional[pathlib.Path]:
-    here = pathlib.Path(__file__).resolve()
-    for base in (here.parents[1], here.parents[2] if len(here.parents) > 2 else here.parents[1]):
-        cand = base / "assets" / "mcp_server_wrapper.py"
-        if cand.is_file():
-            return cand
-    return None
+def _resolve_wrapper_path() -> pathlib.Path:
+    return pathlib.Path(__file__).resolve().parent / "mcp_server_wrapper.py"
 
 def _sys_exec() -> str:
     py = os.environ.get("HANDAAS_MCP_PYTHON", "").strip()
@@ -309,12 +306,14 @@ class _SiblingClient:
                 import httpx
                 from mcp.client.streamable_http import streamable_http_client
 
+                from mcp_client import _make_sse_safe_http_client
+
                 headers: Dict[str, str] = {}
                 tok = conn.get("token", "")
                 if tok and "token=" not in conn["url"]:
                     headers["Authorization"] = f"Bearer {tok}"
                 hc = await self._stack.enter_async_context(
-                    httpx.AsyncClient(headers=headers, timeout=httpx.Timeout(60, read=120), follow_redirects=True)
+                    _make_sse_safe_http_client(httpx, headers=headers, timeout=httpx.Timeout(60, read=120), follow_redirects=True)
                 )
                 streams = await self._stack.enter_async_context(streamable_http_client(url=conn["url"], http_client=hc))
                 r, w, *_ = streams
@@ -324,8 +323,8 @@ class _SiblingClient:
                 spath = pathlib.Path(conn["server_path"])
                 cwd = str(spath.resolve().parents[1])
                 wp = _resolve_wrapper_path()
-                wrapper_args = [str(wp), str(spath)] if wp else [str(spath), "stdio"]
-                params = StdioServerParameters(command=_sys_exec(), args=wrapper_args, env=None, cwd=cwd)
+                wrapper_args = [str(wp), str(spath)]
+                params = StdioServerParameters(command=_sys_exec(), args=wrapper_args, env=local_stdio_env(), cwd=cwd)
                 streams = await self._stack.enter_async_context(stdio_client(params))
                 r, w, *_ = streams
             session = await self._stack.enter_async_context(ClientSession(r, w))
@@ -644,6 +643,24 @@ async def _probe_affiliates_async(
                 cli.call("own", "building_bigdata_office_address_details", {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": 10}),
                 cli.call("own", "building_bigdata_office_address_stats", {"matchKeyword": nm, "keywordType": "name"}),
             )
+            # Multi-page pagination for rich operating subsidiaries (up to 3 pages / 30 rows)
+            if not _is_err(det_r):
+                first_rows = _first_list(det_r)
+                tot_est = _total_of(det_r, len(first_rows))
+                all_det_rows = list(first_rows)
+                if tot_est > len(all_det_rows) and len(first_rows) >= 10:
+                    extra_pages = min(3, (tot_est + 9) // 10)
+                    for pg in range(2, extra_pages + 1):
+                        nxt = await cli.call("own", "building_bigdata_office_address_details", {"matchKeyword": nm, "keywordType": "name", "pageIndex": pg, "pageSize": 10})
+                        if _is_err(nxt):
+                            break
+                        nxt_rows = _first_list(nxt)
+                        if not nxt_rows:
+                            break
+                        all_det_rows.extend(nxt_rows)
+                        if len(nxt_rows) < 10:
+                            break
+                det_r = {"resultList": all_det_rows, "total": tot_est}
             parsed = _parse_sub_office(det_r, stat_r)
             nc = sorted(set(parsed["cities"]) - p_cities)
             nb = sorted(set(parsed["buildings"]) - p_buildings)
@@ -825,10 +842,26 @@ async def _probe_async(
     *,
     affiliate_map: Optional[Mapping[str, Mapping[str, str]]] = None,
 ) -> Dict[str, Any]:
+    from risk_time_split import analyze_risk_bundle_dual
+
     errors: List[str] = []
     targets = select_top_tenants(residents, fallback_enterprise, max_entities, affiliate_map=affiliate_map) if max_entities > 0 else []
     if not targets:
-        return {"tenant_probes": [], "probed_count": 0, "errors": []}
+        return {"tenant_probes": [], "probed_count": 0, "errors": [], "risk_dual_track": {}}
+
+    merged_lp: Dict[str, Any] = {
+        "edTotal": 0,
+        "limitedTotal": 0,
+        "enforcementTotal": 0,
+        "enforcementList": [],
+        "jdTotal": 0,
+        "jdList": [],
+        "caTotal": 0,
+        "caList": [],
+        "caKaitingTotal": 0,
+        "caKaitingList": [],
+    }
+    lp_lock = asyncio.Lock()
 
     async with _SiblingClient(["own"]) as cli:
         async def _one(t: Dict[str, str]) -> Dict[str, Any]:
@@ -837,10 +870,10 @@ async def _probe_async(
             is_internal = rel in ("集团全资子公司", "集团控股关联方", "集团关联主体", "集团同品牌关联实体")
             lt_res, bid_res = await asyncio.gather(
                 cli.call("own", "building_bigdata_litigation_risk_profile", {"matchKeyword": nm, "keywordType": "name"}),
-                cli.call("own", "building_bigdata_bidding_info", {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": 10}),
+                cli.call("own", "building_bigdata_bidding_info", {"matchKeyword": nm, "keywordType": "name", "pageIndex": 1, "pageSize": 50}),
             )
             if _is_err(lt_res) and _is_err(bid_res):
-                errors.append(f"{nm}: 单MCP深度探测失败")
+                errors.append(f"{nm}: 专项核查失败")
 
             lt = _as_result(lt_res) if not _is_err(lt_res) else {}
             lp = lt.get("profile") if isinstance(lt, dict) and isinstance(lt.get("profile"), dict) else (lt if isinstance(lt, dict) else {})
@@ -848,29 +881,91 @@ async def _probe_async(
             sx_cnt = _pick_int(lp, "edTotal", "dishonestCount", "sxCount") or 0
             xg_cnt = _pick_int(lp, "limitedTotal", "limitHighCount", "xgCount") or 0
             kt_cnt = _pick_int(lp, "caKaitingTotal", "courtCount", "ktggCount") or 0
+            jd_cnt = _pick_int(lp, "jdTotal") or 0
+            ca_cnt = _pick_int(lp, "caTotal") or 0
+
+            # Dual-track time split (Current / 12m vs Historical / >12m)
+            dual = analyze_risk_bundle_dual(litigation_profile=lp) if lp else {}
+            dims = dual.get("dimensions") or {}
+            cur_enf = int((dims.get("enforcement") or {}).get("current") or 0)
+            hist_enf = int((dims.get("enforcement") or {}).get("historical") or 0)
+            cur_jd = int((dims.get("judgments") or {}).get("current") or 0)
+            hist_jd = int((dims.get("judgments") or {}).get("historical") or 0)
+            cur_kt = int((dims.get("court_hearings") or {}).get("current") or 0)
+            hist_kt = int((dims.get("court_hearings") or {}).get("historical") or 0)
+            cur_ca = sum(int(x.get("count") or 0) for x in (dual.get("current_items") or []) if "法院公告" in str(x.get("category") or ""))
+            hist_ca = sum(int(x.get("count") or 0) for x in (dual.get("historical_items") or []) if "法院公告" in str(x.get("category") or ""))
+
+            # Aggregate into park-level merged litigation profile for dual-track summary
+            if lp:
+                async with lp_lock:
+                    merged_lp["edTotal"] += sx_cnt
+                    merged_lp["limitedTotal"] += xg_cnt
+                    merged_lp["enforcementTotal"] += ex_cnt
+                    merged_lp["jdTotal"] += jd_cnt
+                    merged_lp["caTotal"] += ca_cnt
+                    merged_lp["caKaitingTotal"] += kt_cnt
+                    for lk in ("enforcementList", "jdList", "caList", "caKaitingList"):
+                        lst = lp.get(lk)
+                        if isinstance(lst, list):
+                            merged_lp[lk].extend(x for x in lst if isinstance(x, dict))
 
             bid_rows = _first_list(bid_res) if not _is_err(bid_res) else []
             bid_total = _total_of(bid_res, len(bid_rows)) if not _is_err(bid_res) else 0
 
-            risk_flags: List[str] = []
+            cur_flags: List[str] = []
             if sx_cnt > 0:
-                risk_flags.append(f"失信({sx_cnt})")
+                cur_flags.append(f"失信({sx_cnt})")
             if xg_cnt > 0:
-                risk_flags.append(f"限高({xg_cnt})")
-            if ex_cnt > 0:
-                risk_flags.append(f"被执行({ex_cnt})")
-            if kt_cnt > 0:
-                risk_flags.append(f"开庭({kt_cnt})")
+                cur_flags.append(f"限高({xg_cnt})")
+            if cur_enf > 0:
+                cur_flags.append(f"近12月被执行({cur_enf})")
+            elif ex_cnt > 0 and not (lp.get("enforcementList") if isinstance(lp, dict) else []):
+                cur_flags.append(f"被执行({ex_cnt})")
+            if cur_kt > 0:
+                cur_flags.append(f"近期开庭({cur_kt})")
+            if cur_jd > 0:
+                cur_flags.append(f"近12月裁判({cur_jd})")
+            if cur_ca > 0:
+                cur_flags.append(f"近12月公告({cur_ca})")
 
-            is_high_risk = bool(sx_cnt > 0 or xg_cnt > 0 or ex_cnt > 0)
+            hist_flags: List[str] = []
+            if hist_enf > 0:
+                hist_flags.append(f"历史被执行({hist_enf})")
+            if hist_kt > 0:
+                hist_flags.append(f"历史开庭({hist_kt})")
+            if hist_jd > 0:
+                hist_flags.append(f"历史裁判({hist_jd})")
+            if hist_ca > 0:
+                hist_flags.append(f"历史公告({hist_ca})")
+
+            # Build readable dual-track summary string
+            cur_txt = "、".join(cur_flags) if cur_flags else "近12月无新增"
+            hist_txt = "、".join(hist_flags) if hist_flags else "无历史涉诉"
+            if not cur_flags and not hist_flags:
+                combined_flags = "已核查的公开司法资料中未发现相关事项"
+            elif cur_flags and hist_flags:
+                combined_flags = f"当前/近12月：{cur_txt} ｜ 历史(12月前)：{hist_txt}"
+            elif cur_flags:
+                combined_flags = f"当前/近12月：{cur_txt}"
+            else:
+                combined_flags = f"当前清洁 ｜ 历史(12月前)：{hist_txt}"
+
+            current_high_risk = bool(sx_cnt > 0 or xg_cnt > 0 or cur_enf > 0 or (ex_cnt > 0 and not (lp.get("enforcementList") if isinstance(lp, dict) else [])))
+            has_historical_enf = bool(hist_enf > 0)
+            is_high_risk = current_high_risk
+
             if is_internal:
                 sweep_tag = f"{rel}（集团内部实体，非外部客源）"
+            elif current_high_risk:
+                sweep_tag = "需核实司法记录后再联系"
+            elif has_historical_enf:
+                sweep_tag = "当前清洁·含历史被执行（可正常跟进）" if bid_total > 0 else "历史记录参考（近12月清洁）"
+            elif bid_total > 0:
+                sweep_tag = "高潜活跃客户（含标讯）"
             else:
-                sweep_tag = (
-                    "风险预警（先核验后拜访）"
-                    if is_high_risk
-                    else ("高潜活跃客户（含标讯）" if bid_total > 0 else "常规拜访参考")
-                )
+                sweep_tag = "常规拜访参考"
+
             return {
                 "name": nm,
                 "building": t["building"],
@@ -879,8 +974,13 @@ async def _probe_async(
                 "entity_relation": rel,
                 "is_group_affiliate": is_internal,
                 "risk_score": "-",
-                "risk_level": "-",
-                "risk_flags": "、".join(risk_flags) or "暂无红线命中",
+                "risk_level": "高风险关注" if current_high_risk else ("历史关注" if has_historical_enf else ("中度关注" if cur_flags else "已核查的公开资料中未发现相关记录")),
+                "risk_flags": combined_flags,
+                "current_risk_flags": cur_txt,
+                "historical_risk_flags": hist_txt,
+                "current_high_risk": current_high_risk,
+                "has_historical_risk": bool(hist_flags),
+                "risk_dual_verdict": str(dual.get("verdict") or "已核查的公开资料中未发现相关记录"),
                 "bid_total": bid_total,
                 "sweep_priority": sweep_tag,
                 "is_high_risk": is_high_risk,
@@ -897,10 +997,23 @@ async def _probe_async(
             x["name"],
         ),
     )
+    park_dual = analyze_risk_bundle_dual(litigation_profile=merged_lp) if any(
+        merged_lp[k] for k in ("edTotal", "limitedTotal", "enforcementTotal", "jdTotal", "caTotal", "caKaitingTotal")
+    ) else {}
+    if park_dual:
+        park_dual["scope_label"] = f"驻楼重点租户聚合（穿透 {len(results)} 家）"
+        park_dual["tenant_counts"] = {
+            "probed": len(results),
+            "current_high_risk": sum(1 for x in results if x.get("current_high_risk")),
+            "current_any_risk": sum(1 for x in results if x.get("current_risk_flags") not in ("", "近12月无新增")),
+            "historical_only": sum(1 for x in results if (not x.get("current_high_risk")) and x.get("has_historical_risk")),
+            "clean": sum(1 for x in results if (x.get("current_risk_flags") == "近12月无新增") and (not x.get("has_historical_risk"))),
+        }
     return {
         "tenant_probes": results,
         "probed_count": len(results),
         "errors": errors[:10],
+        "risk_dual_track": park_dual,
     }
 
 

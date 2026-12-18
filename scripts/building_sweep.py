@@ -619,27 +619,38 @@ def build_building_sweep_model(
         offsite_summary = dry_offsite
 
     relocation_signals: List[Dict[str, Any]] = []
-    if isinstance(relocation_raw, dict) and not relocation_raw.get("error"):
-        items = relocation_raw.get("resultList") or relocation_raw.get("reasons") or ([relocation_raw] if relocation_raw else [])
-        for idx, item in enumerate(items, start=1):
-            if isinstance(item, dict):
-                relocation_signals.append({
-                    "index": idx,
-                    "signal_type": _display(item.get("signalType") or item.get("relocationType") or "潜在迁址线索"),
-                    "target_city": _display(item.get("targetCity") or item.get("city") or item.get("region")),
-                    "trigger_reason": _display(item.get("reason") or item.get("recommendReason") or item.get("desc")),
-                    "reference_date": _display(item.get("date") or item.get("triggerDate")),
-                    "follow_status": "待拜访",
-                    "source_tag": "公开数据实采",
-                })
+    _envelope_only_keys = {"error", "_error", "text", "message", "msg", "code", "status", "success", "total", "count"}
+    if isinstance(relocation_raw, dict) and not relocation_raw.get("error") and not relocation_raw.get("_error"):
+        raw_txt_blob = " ".join(str(relocation_raw.get(k) or "") for k in ("text", "message", "msg"))
+        if "查询数据为空" not in raw_txt_blob and not (set(relocation_raw.keys()) <= _envelope_only_keys):
+            items = relocation_raw.get("resultList") or relocation_raw.get("reasons") or ([relocation_raw] if relocation_raw else [])
+            for idx, item in enumerate(items, start=1):
+                if isinstance(item, dict) and not (set(item.keys()) <= _envelope_only_keys):
+                    t_city = _display(item.get("targetCity") or item.get("city") or item.get("region"))
+                    t_reason = _display(item.get("reason") or item.get("recommendReason") or item.get("desc"))
+                    if t_city == "-" and t_reason == "-":
+                        continue
+                    relocation_signals.append({
+                        "index": idx,
+                        "signal_type": _display(item.get("signalType") or item.get("relocationType") or "潜在迁址线索"),
+                        "target_city": t_city,
+                        "trigger_reason": t_reason,
+                        "reference_date": _display(item.get("date") or item.get("triggerDate")),
+                        "follow_status": "待拜访",
+                        "source_tag": "公开数据实采",
+                    })
     elif isinstance(relocation_raw, list):
         for idx, item in enumerate(relocation_raw, start=1):
-            if isinstance(item, dict):
+            if isinstance(item, dict) and not (set(item.keys()) <= _envelope_only_keys):
+                t_city = _display(item.get("targetCity") or item.get("city") or "-")
+                t_reason = _display(item.get("reason") or item.get("recommendReason") or item.get("desc"))
+                if t_city == "-" and t_reason == "-":
+                    continue
                 relocation_signals.append({
                     "index": idx,
                     "signal_type": _display(item.get("signalType") or "潜在迁址线索"),
-                    "target_city": _display(item.get("targetCity") or "-"),
-                    "trigger_reason": _display(item.get("reason") or item),
+                    "target_city": t_city,
+                    "trigger_reason": t_reason,
                     "reference_date": _display(item.get("date")),
                     "follow_status": "待拜访",
                     "source_tag": "公开数据实采",
