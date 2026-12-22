@@ -1,16 +1,18 @@
-# building-skill：已验收示例
+# building-skill：业务场景示例交付物
 
-本目录只展示 **4 个完全通过的真实正向场景**（最低要求4例）。
+本目录与 [README.md](../README.md)、[PRODUCT_README.md](../PRODUCT_README.md) 中的业务场景一一对应，提供可直接打开查阅的最新完整交付物组合。
 
-每例均为真实、非空、非缓存调用；技术检查、独立业务检查和离线浏览器检查全部通过。不把空数据、报错处理或仅生成页面计作通过。历史验收记录保留在本地 test-records/；本目录的 HTML/Markdown 由原 JSON 重渲染，不代表重新查询或重新验收。
+| 场景标题 | 模式 | 示例对象 | 快速查看交付物 |
+| --- | --- | --- | --- |
+| [西安软件园 vs 深圳湾科技生态园-二区 · 多楼宇/园区横向对标与选址模式](building_compare_xian_sz/README.md) | `building_compare` | 西安软件园 vs 深圳湾科技生态园-二区 | [HTML](building_compare_xian_sz/楼宇资产与园区走访看板_西安软件园_vs_深圳湾科技生态园-二区.html) · [Word](building_compare_xian_sz/多楼宇横向对标与选址专报_西安软件园_vs_深圳湾科技生态园-二区.docx) · [JSON](building_compare_xian_sz/data.json) |
+| [华为技术有限公司 · 全国异地办公与跨省扩张足迹分析](building_footprint_huawei/README.md) | `footprint` | 华为技术有限公司 | [HTML](building_footprint_huawei/全国异地办公与跨省扩张看板_华为技术有限公司.html) · [Word](building_footprint_huawei/全国异地办公与跨省扩张专报_华为技术有限公司.docx) · [JSON](building_footprint_huawei/data.json) |
+| [华为投资控股有限公司 楼宇大数据报告](building_huawei_holding/README.md) | `enterprise` | 华为投资控股有限公司 | [HTML](building_huawei_holding/办公网点与园区走访看板_华为投资控股有限公司.html) · [Word](building_huawei_holding/办公网点与园区布局专报_华为投资控股有限公司.docx) · [Excel](building_huawei_holding/客户走访与写字楼驻楼名录_华为投资控股有限公司.xlsx) · [JSON](building_huawei_holding/data.json) |
+| [深圳湾科技生态园-二区 · 单楼宇/园区深度体检与走访模式](building_park_sz_bay/README.md) | `building` | 深圳湾科技生态园-二区 | [HTML](building_park_sz_bay/楼宇资产与园区走访看板_深圳湾科技生态园-二区.html) · [Word](building_park_sz_bay/单楼宇深度体检与走访专报_深圳湾科技生态园-二区.docx) · [Excel](building_park_sz_bay/楼宇资产与园区走访台账_深圳湾科技生态园-二区.xlsx) · [JSON](building_park_sz_bay/data.json) |
+| [陕西省,西安市·产业园筛选 · 区域/商圈载体筛选与扫描模式](building_region_xian_parks/README.md) | `region_scan` | 陕西省,西安市·产业园筛选 | [HTML](building_region_xian_parks/楼宇资产与园区走访看板_陕西省,西安市·产业园筛选.html) · [Word](building_region_xian_parks/区域载体筛选与园区评估专报_陕西省,西安市·产业园筛选.docx) · [Excel](building_region_xian_parks/楼宇资产与园区走访台账_陕西省,西安市·产业园筛选.xlsx) · [JSON](building_region_xian_parks/data.json) |
 
-| 场景 | 真实使用需求 | 报告 |
-|---|---|---|
-| [地产集团办公网络](01-developer-office-network/README.md) | 请分析万科企业股份有限公司的办公地址分布和关联楼宇。 | [HTML](01-developer-office-network/report.html) / [MD](01-developer-office-network/report.md) / [JSON](01-developer-office-network/report.json) |
-| [广州写字楼筛选](03-guangzhou-office-filter/README.md) | 请分析华为技术有限公司在广东省广州市的办公记录，并查看当地写字楼结果。 | [HTML](03-guangzhou-office-filter/report.html) / [MD](03-guangzhou-office-filter/report.md) / [JSON](03-guangzhou-office-filter/report.json) |
-| [深圳产业园筛选](04-shenzhen-industrial-park/README.md) | 请查看比亚迪股份有限公司在广东省深圳市的办公地址，并筛选产业园楼宇。 | [HTML](04-shenzhen-industrial-park/report.html) / [MD](04-shenzhen-industrial-park/report.md) / [JSON](04-shenzhen-industrial-park/report.json) |
-| [杭州综合体市场候选清单](09-hangzhou-complex-market-scan/README.md) | 以杭州商务拜访选址为背景，请单独筛选杭州市综合体楼宇候选，列出实际返回的楼宇名称，并按可用字段补充地址或物业类型；不要把市场候选解释为阿里巴巴的办公地址。 | [HTML](09-hangzhou-complex-market-scan/report.html) / [MD](09-hangzhou-complex-market-scan/report.md) / [JSON](09-hangzhou-complex-market-scan/report.json) |
+## 说明与归档
 
-- [逐例验收结果](results.json) · [业务复核](review.json) · [证据摘要](evidence-index.json)
-- 完整测试记录仅存于本地 test-records/live-replaced-20261027/（仅本地审计用，不随本目录发布），不属于可展示示例。
-- 当前数据与结论限于原查询时点及公开样本；覆盖率不代表准确率或低风险。
+- 场景元数据清单：[scenarios.json](scenarios.json)
+- 以上示例均由实测数据按当前规范离线复编而成；各项指标口径、样本边界及局限详见各场景子目录 `README.md` 与报告文末「口径与边界」。
+- 早期历史验收批次（2026-10-27）原始记录保留在本地 `test-records/live-replaced-20261027/`（仅本地审计留档，不随远端仓库发布）。
+- 若场景包含 HTML 交互看板/报告，支持在浏览器中直接打开、离线交互筛选以及通过打印功能导出 PDF。

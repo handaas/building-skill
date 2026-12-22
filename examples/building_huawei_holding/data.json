@@ -1,0 +1,4558 @@
+{
+  "report_type": "building_analysis",
+  "title": "华为投资控股有限公司 楼宇大数据报告",
+  "banner": "楼宇大数据报告",
+  "subject": {
+    "enterprise": "华为投资控股有限公司",
+    "matchKeyword": "华为投资控股有限公司",
+    "keywordType": "name",
+    "match_raw": "华为投资控股有限公司",
+    "resolved": true,
+    "resolve_reason": "视为企业全称",
+    "building_query_scope": "explicit_estate_id_association",
+    "address_filtered": false,
+    "sweep_products": [
+      "resident_type",
+      "resident_dist",
+      "resident_details",
+      "fence",
+      "yearbook",
+      "litigation"
+    ],
+    "analysis_mode": "enterprise",
+    "mode_label": "企业办公网点与全资穿透模式",
+    "intent_reason": "显式指定企业主体参数（--enterprise）"
+  },
+  "abstract": "本报告以“华为投资控股有限公司”为分析对象，基于楼宇/办公地址大数据。报告呈现企业办公地址详情与地址分布统计。另附楼宇查询明细。关键指标包括：办公地址总数 3、覆盖城市数 2、覆盖省份数 2、CR3城市集中度 100%、明确ID关联楼宇数 2。楼宇查询结果不代表与查询企业关联；选址与招商判断需逐条核验。明细部分展示按分页范围获取的近期核心样本，具体覆盖条数与统计口径详见「口径与边界」。",
+  "summary": "本报告以“华为投资控股有限公司”为分析对象，基于楼宇/办公地址大数据。报告呈现企业办公地址详情与地址分布统计。另附楼宇查询明细。关键指标包括：办公地址总数 3、覆盖城市数 2、覆盖省份数 2、CR3城市集中度 100%、明确ID关联楼宇数 2。楼宇查询结果不代表与查询企业关联；选址与招商判断需逐条核验。明细部分展示按分页范围获取的近期核心样本，具体覆盖条数与统计口径详见「口径与边界」。",
+  "executive_summary": [
+    "【高关注｜深度穿透核验】穿透 4 家成熟全资运营子公司（命中 4 家），在母体直属 3 条网点之外补齐办公记录 +267 条、净新增城市 111 座、净新增楼宇 15 栋（主力实体：华为技术有限公司、深圳慧通商务有限公司）；建议结合母体直属与全资运营基地双层地图规划大客户区域拜访，避免因仅查控股母体漏掉真实核心办公楼宇与全国网点。",
+    "【高关注｜全量统计】「西安软件园」定级 S级·高密度科创/名企地标（聚集 高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)），但近 3 年呈加速净流出（2024年(+10) → 2025年(-6) → 2026年(-27)）；建议联系企业前，先核实迁出名单及办公场地、装修和搬迁需求。",
+    "【中关注｜多维交叉核验】穿透 10 家同楼驻楼企业：外部客源中检出司法风险预警 2 家、有招投标记录且未发现需复核司法事项的企业 6 家；建议优先拜访同楼层招采活跃且无需复核的司法记录的外部企业，同步过滤风险预警与集团内部自用实体。",
+    "【中关注｜多源交叉】捕获招聘先导新落点（西安市）：检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张；建议针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务。",
+    "【核心发现｜多维交叉核验】在目标园区内识别 12 家跨城驻场企业（首家：科锐尔人力资源服务(苏州)有限公司，注册于 苏州市 实际驻场于 深圳市·深圳华为坂田园区，属性：驻场外包/人力/IT交付服务商）；建议优先评估其与目标企业的驻场交付/人力外包关联，作为切入大客户生态合作或园区配套服务的突破口。"
+  ],
+  "metrics": [
+    {
+      "label": "办公地址总数",
+      "value": "3",
+      "hint": "企业办公地址总数"
+    },
+    {
+      "label": "覆盖城市数",
+      "value": "2",
+      "hint": "办公地址所涉城市数",
+      "delta": "地均 1.5 个/城"
+    },
+    {
+      "label": "覆盖省份数",
+      "value": "2",
+      "hint": "办公地址所涉省份数"
+    },
+    {
+      "label": "CR3城市集中度",
+      "value": "100%",
+      "hint": "前3城市合计，TOP1：深圳市",
+      "scope": "national_stats"
+    },
+    {
+      "label": "明确ID关联楼宇数",
+      "value": "2",
+      "hint": "仅统计办公地址明细明确返回楼宇ID的记录",
+      "scope": "enterprise"
+    },
+    {
+      "label": "注册资本",
+      "value": "693.86 亿 人民币",
+      "hint": "企业注册资本"
+    },
+    {
+      "label": "年营业额",
+      "value": "10亿以上",
+      "hint": "企业年营业额"
+    },
+    {
+      "label": "成立年份",
+      "value": "2003",
+      "hint": "成立于 2003-03-14"
+    },
+    {
+      "label": "经营状态",
+      "value": "营业",
+      "hint": "企业经营状态"
+    }
+  ],
+  "caliber": {
+    "match_target": "华为投资控股有限公司",
+    "match_type": "楼宇/办公地址数据按企业主体匹配（匹配依据：企业名称）；楼宇查询支持按地区/楼宇类型/关键词检索",
+    "data_scope": "企业模糊查询、企业办公地址详情、企业办公地址统计、楼宇基础信息、楼宇入驻类型统计、楼宇入驻分布统计、楼宇入驻企业明细、楼宇电子围栏、楼宇企业迁移年鉴、企业诉讼风险概况",
+    "products": [
+      "企业模糊查询",
+      "企业办公地址详情",
+      "企业办公地址统计",
+      "楼宇基础信息",
+      "楼宇入驻类型统计",
+      "楼宇入驻分布统计",
+      "楼宇入驻企业明细",
+      "楼宇电子围栏",
+      "楼宇企业迁移年鉴",
+      "企业诉讼风险概况"
+    ],
+    "limit": "地址与入驻信息仅为公开数据线索，可能存在更新延迟；不证明楼宇/房产所有权、持续租赁、实际办公或人员驻场。地区筛选明细不得与全国统计交叉计算比率。办公地址明细：上游 total=3，按单页 10 条预计 1 页，实际请求 1 页、取得 3 条，未纳入 0 条；已完整采集，停止原因 total_exhausted。驻楼明细(深圳华为坂田园区)：上游 total=21，按单页 10 条预计 3 页，实际请求 3 页、取得 21 条，未纳入 0 条；已完整采集，停止原因 total_exhausted。驻楼明细(西安软件园)：上游 total=553，按单页 10 条预计 56 页，实际请求 6 页、取得 60 条，未纳入 493 条；采集不完整，停止原因 max_pages；所有口径局限与样本边界已统一收口至本附录，结论严格基于已返回客观数据与标注置信度。"
+  },
+  "core_analysis": {
+    "sections": [
+      {
+        "key": "office_details",
+        "title": "办公地址详情",
+        "kind": "table",
+        "note": "展示 3 条办公地址记录；公开记录总量 3",
+        "columns": [
+          [
+            "办公地址",
+            "办公地址"
+          ],
+          [
+            "所在城市",
+            "所在城市"
+          ],
+          [
+            "所在区域",
+            "所在区域"
+          ],
+          [
+            "所在楼宇",
+            "所在楼宇"
+          ],
+          [
+            "楼宇ID",
+            "楼宇ID"
+          ],
+          [
+            "入驻方式",
+            "入驻方式"
+          ],
+          [
+            "地址来源",
+            "地址来源"
+          ]
+        ]
+      },
+      {
+        "key": "office_province",
+        "title": "办公地址省份分布",
+        "kind": "bar",
+        "note": "按办公地址所在省份聚合办公点数量",
+        "chart": {
+          "name": "省份",
+          "value": "办公点数",
+          "orient": "h"
+        },
+        "columns": [
+          [
+            "省份",
+            "省份"
+          ],
+          [
+            "办公点数",
+            "办公点数"
+          ]
+        ]
+      },
+      {
+        "key": "office_stats",
+        "title": "办公地址城市分布（全国口径）",
+        "kind": "donut",
+        "note": "按企业全国办公地址统计城市分布",
+        "chart": {
+          "name": "城市",
+          "value": "办公地址数量"
+        },
+        "columns": [
+          [
+            "城市",
+            "城市"
+          ],
+          [
+            "办公地址数量",
+            "办公地址数量"
+          ]
+        ]
+      },
+      {
+        "key": "settle_type",
+        "title": "入驻方式分布",
+        "kind": "donut",
+        "note": "按入驻方式（工商注册入驻 / 办公地址入驻）统计",
+        "chart": {
+          "name": "入驻方式",
+          "value": "数量"
+        },
+        "columns": [
+          [
+            "入驻方式",
+            "入驻方式"
+          ],
+          [
+            "数量",
+            "数量"
+          ]
+        ]
+      },
+      {
+        "key": "source_type",
+        "title": "地址来源分布",
+        "kind": "donut",
+        "note": "按地址来源类型（工商登记 / 办公地址 / 招聘信息）统计",
+        "chart": {
+          "name": "地址来源",
+          "value": "数量"
+        },
+        "columns": [
+          [
+            "地址来源",
+            "地址来源"
+          ],
+          [
+            "数量",
+            "数量"
+          ]
+        ]
+      },
+      {
+        "key": "building_query",
+        "title": "明确ID关联楼宇明细",
+        "kind": "table",
+        "note": "仅由办公地址明细明确返回的楼宇ID关联；展示 2 个楼盘；公开记录总量 2",
+        "columns": [
+          [
+            "楼宇名称",
+            "楼宇名称"
+          ],
+          [
+            "楼宇ID",
+            "楼宇ID"
+          ],
+          [
+            "楼宇类型",
+            "楼宇类型"
+          ],
+          [
+            "楼宇地址",
+            "楼宇地址"
+          ],
+          [
+            "入驻企业数",
+            "入驻企业数"
+          ],
+          [
+            "关联依据",
+            "关联依据"
+          ]
+        ]
+      },
+      {
+        "key": "building_type",
+        "title": "楼宇类型分布",
+        "kind": "bar",
+        "note": "按楼宇类型聚合命中楼盘数量",
+        "chart": {
+          "name": "楼宇类型",
+          "value": "数量",
+          "orient": "h"
+        },
+        "columns": [
+          [
+            "楼宇类型",
+            "楼宇类型"
+          ],
+          [
+            "数量",
+            "数量"
+          ]
+        ]
+      }
+    ],
+    "office_details": [
+      {
+        "办公地址": "深圳市龙岗区坂田华为基地B区1号楼",
+        "所在城市": "深圳市",
+        "所在区域": "龙岗区",
+        "所在楼宇": "-",
+        "楼宇ID": "-",
+        "入驻方式": "工商注册入驻",
+        "地址来源": "工商登记"
+      },
+      {
+        "办公地址": "深圳市龙岗区珠三角环线高速深圳华为坂田园区-B区",
+        "所在城市": "深圳市",
+        "所在区域": "龙岗区",
+        "所在楼宇": "深圳华为坂田园区",
+        "楼宇ID": "512d628d5f5bca6b",
+        "入驻方式": "办公地址入驻",
+        "地址来源": "办公地址"
+      },
+      {
+        "办公地址": "西安雁塔区西安软件园V10",
+        "所在城市": "西安市",
+        "所在区域": "雁塔区",
+        "所在楼宇": "西安软件园",
+        "楼宇ID": "c7aab065c1a55825",
+        "入驻方式": "办公地址入驻",
+        "地址来源": "招聘信息"
+      }
+    ],
+    "office_province": [
+      {
+        "省份": "广东省",
+        "办公点数": "2"
+      },
+      {
+        "省份": "陕西省",
+        "办公点数": "1"
+      }
+    ],
+    "office_stats": [
+      {
+        "城市": "深圳市",
+        "办公地址数量": "2"
+      },
+      {
+        "城市": "西安市",
+        "办公地址数量": "1"
+      }
+    ],
+    "settle_type": [
+      {
+        "入驻方式": "办公地址入驻",
+        "数量": "2"
+      },
+      {
+        "入驻方式": "工商注册入驻",
+        "数量": "1"
+      }
+    ],
+    "source_type": [
+      {
+        "地址来源": "工商登记",
+        "数量": "1"
+      },
+      {
+        "地址来源": "办公地址",
+        "数量": "1"
+      },
+      {
+        "地址来源": "招聘信息",
+        "数量": "1"
+      }
+    ],
+    "building_query": [
+      {
+        "楼宇名称": "深圳华为坂田园区",
+        "楼宇类型": "产业园",
+        "所在城市": "深圳市",
+        "所在区县": "龙岗区",
+        "楼宇地址": "广东省深圳市龙岗区五和大道3661-2号",
+        "入驻企业数": "21",
+        "入驻企业数数值": 21,
+        "深度体检状态": "候选名录",
+        "楼宇ID": "512d628d5f5bca6b",
+        "关联依据": "办公地址明细明确返回的楼宇ID"
+      },
+      {
+        "楼宇名称": "西安软件园",
+        "楼宇类型": "产业园",
+        "所在城市": "西安市",
+        "所在区县": "雁塔区",
+        "楼宇地址": "陕西省西安市雁塔区科技二路68号",
+        "入驻企业数": "1330",
+        "入驻企业数数值": 1330,
+        "深度体检状态": "候选名录",
+        "楼宇ID": "c7aab065c1a55825",
+        "关联依据": "办公地址明细明确返回的楼宇ID"
+      }
+    ],
+    "building_type": [
+      {
+        "楼宇类型": "产业园",
+        "数量": "2"
+      }
+    ],
+    "building_query_scope": "enterprise_association",
+    "scope_note": "办公地址明细与统计均按企业主体查询。",
+    "building_sweep": {
+      "analysis_mode": "enterprise",
+      "subject_name": "华为投资控股有限公司",
+      "building_scope": "explicit_estate_id_association",
+      "address_filtered": false,
+      "methodology_note": "本看板严格区分「实际办公入驻（办公地址入驻）」与「工商注册挂靠（工商注册入驻）」；园区走访名录仅覆盖企业办公明细中明确返回或用户显式指定的楼宇ID，不按同名假设企业归属；未披露字段标为“-”，不将未查询维度推断为 0。",
+      "kpis": {
+        "office_sample_count": 3,
+        "actual_office_count": 2,
+        "reg_office_count": 1,
+        "city_count": 2,
+        "province_count": 2,
+        "swept_building_count": 2,
+        "swept_resident_count": 81,
+        "swept_total_enterprises": 1351,
+        "swept_actual_office_total": 348,
+        "relocation_signal_count": 0
+      },
+      "office_points": [
+        {
+          "index": 1,
+          "address": "深圳市龙岗区坂田华为基地B区1号楼",
+          "city": "深圳市",
+          "district": "龙岗区",
+          "building_name": "-",
+          "building_id": "-",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "source_type": "工商登记",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 2,
+          "address": "深圳市龙岗区珠三角环线高速深圳华为坂田园区-B区",
+          "city": "深圳市",
+          "district": "龙岗区",
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "source_type": "办公地址",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 3,
+          "address": "西安雁塔区西安软件园V10",
+          "city": "西安市",
+          "district": "雁塔区",
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "source_type": "招聘信息",
+          "visit_status": "待拜访"
+        }
+      ],
+      "province_stats": [
+        {
+          "name": "广东省",
+          "value": 2
+        },
+        {
+          "name": "陕西省",
+          "value": 1
+        }
+      ],
+      "city_stats": [
+        {
+          "name": "深圳市",
+          "value": 2
+        },
+        {
+          "name": "西安市",
+          "value": 1
+        }
+      ],
+      "settle_stats": [
+        {
+          "name": "办公地址入驻",
+          "value": 2
+        },
+        {
+          "name": "工商注册入驻",
+          "value": 1
+        }
+      ],
+      "swept_buildings": [
+        {
+          "estate_id": "512d628d5f5bca6b",
+          "estate_name": "深圳华为坂田园区",
+          "property_type": "产业园",
+          "address": "广东省深圳市龙岗区五和大道3661-2号",
+          "city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "developer": "-",
+          "property_company": "-",
+          "business_circle": "-",
+          "building_area": "-",
+          "completion_time": "-",
+          "avg_rent_price": "-",
+          "property_costs": "-",
+          "total_layers": "-",
+          "parking_spaces": "-",
+          "lift_quantity": "-",
+          "honor_aliases": [],
+          "total_enterprises": 21,
+          "office_settle_count": 21,
+          "reg_settle_count": "-",
+          "office_active_count": 17,
+          "reg_active_count": 0,
+          "abnormal_count": "-",
+          "fence_center": [
+            114.06605560001073,
+            22.64438912617364
+          ],
+          "fence_rings": [],
+          "yearbook": [],
+          "industries": [
+            {
+              "name": "信息传输、软件和信息技术服务业",
+              "office_count": 8,
+              "reg_count": 0,
+              "total_count": 8
+            },
+            {
+              "name": "制造业",
+              "office_count": 5,
+              "reg_count": 0,
+              "total_count": 5
+            },
+            {
+              "name": "科学研究和技术服务业",
+              "office_count": 3,
+              "reg_count": 0,
+              "total_count": 3
+            },
+            {
+              "name": "租赁和商务服务业",
+              "office_count": 3,
+              "reg_count": 0,
+              "total_count": 3
+            },
+            {
+              "name": "房地产业",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "批发和零售业",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            }
+          ],
+          "list_enterprises": [
+            {
+              "name": "规模以上服务业",
+              "office_count": 13,
+              "reg_count": 0,
+              "total_count": 13
+            },
+            {
+              "name": "高新企业",
+              "office_count": 11,
+              "reg_count": 0,
+              "total_count": 11
+            },
+            {
+              "name": "中国新经济企业500强",
+              "office_count": 5,
+              "reg_count": 0,
+              "total_count": 5
+            },
+            {
+              "name": "企业技术中心",
+              "office_count": 4,
+              "reg_count": 0,
+              "total_count": 4
+            },
+            {
+              "name": "瞪羚",
+              "office_count": 4,
+              "reg_count": 0,
+              "total_count": 4
+            },
+            {
+              "name": "创新型中小企业",
+              "office_count": 3,
+              "reg_count": 0,
+              "total_count": 3
+            },
+            {
+              "name": "规模以上工业",
+              "office_count": 3,
+              "reg_count": 0,
+              "total_count": 3
+            },
+            {
+              "name": "500强企业",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "专精特新中小企业",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "制造业500强",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "国内上市",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "民营500强",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "专精特新小巨人",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "技术创新示范企业",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "民营制造业500强",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "独角兽",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "绿色产品设计",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            }
+          ],
+          "capital_distribution": [
+            {
+              "name": "1亿以上",
+              "office_count": 11,
+              "reg_count": 0,
+              "total_count": 11
+            },
+            {
+              "name": "1000-5000万",
+              "office_count": 6,
+              "reg_count": 0,
+              "total_count": 6
+            },
+            {
+              "name": "100万-300万",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "100万以下",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "5000万-1亿",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            }
+          ],
+          "duration_distribution": [
+            {
+              "name": "10年以上",
+              "office_count": 15,
+              "reg_count": 0,
+              "total_count": 15
+            },
+            {
+              "name": "5-10年",
+              "office_count": 4,
+              "reg_count": 0,
+              "total_count": 4
+            },
+            {
+              "name": "1-3年",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "3-5年",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            }
+          ]
+        },
+        {
+          "estate_id": "c7aab065c1a55825",
+          "estate_name": "西安软件园",
+          "property_type": "产业园",
+          "address": "陕西省西安市雁塔区科技二路68号",
+          "city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "developer": "西安软件园发展中心",
+          "property_company": "大田物业",
+          "business_circle": "丈八北路",
+          "building_area": "57741.0㎡",
+          "completion_time": "2012-01-01",
+          "avg_rent_price": "52.86元/m²⋅月",
+          "property_costs": "1.5元/㎡/月",
+          "total_layers": "地上 12 / 地下 1 / 共 13",
+          "parking_spaces": "共 316",
+          "lift_quantity": "客梯 1",
+          "honor_aliases": [
+            "国家外包示范基地",
+            "陕西省首批文化产业示范园区",
+            "西安高新西安软件园-南区",
+            "国家软件创业基地",
+            "西安高新西安软件园"
+          ],
+          "total_enterprises": 1330,
+          "office_settle_count": 327,
+          "reg_settle_count": 1022,
+          "office_active_count": 130,
+          "reg_active_count": 211,
+          "abnormal_count": 151,
+          "fence_center": [
+            108.88686459699564,
+            34.229838981469754
+          ],
+          "fence_rings": [
+            [
+              [
+                22.0,
+                31.4
+              ],
+              [
+                21.6,
+                31.4
+              ],
+              [
+                21.2,
+                31.5
+              ],
+              [
+                20.8,
+                31.7
+              ],
+              [
+                20.5,
+                32.0
+              ],
+              [
+                20.3,
+                32.3
+              ],
+              [
+                20.1,
+                32.7
+              ],
+              [
+                20.0,
+                33.1
+              ],
+              [
+                20.1,
+                133.7
+              ],
+              [
+                20.2,
+                134.1
+              ],
+              [
+                20.4,
+                134.5
+              ],
+              [
+                20.6,
+                134.8
+              ],
+              [
+                21.0,
+                135.1
+              ],
+              [
+                21.3,
+                135.3
+              ],
+              [
+                21.7,
+                135.4
+              ],
+              [
+                22.2,
+                135.4
+              ],
+              [
+                196.8,
+                137.2
+              ],
+              [
+                257.9,
+                138.6
+              ],
+              [
+                258.4,
+                138.6
+              ],
+              [
+                258.8,
+                138.5
+              ],
+              [
+                259.1,
+                138.3
+              ],
+              [
+                259.5,
+                138.0
+              ],
+              [
+                259.7,
+                137.7
+              ],
+              [
+                259.9,
+                137.3
+              ],
+              [
+                260.0,
+                136.9
+              ],
+              [
+                260.0,
+                37.3
+              ],
+              [
+                259.9,
+                36.8
+              ],
+              [
+                259.7,
+                36.5
+              ],
+              [
+                259.5,
+                36.1
+              ],
+              [
+                259.1,
+                35.9
+              ],
+              [
+                258.8,
+                35.7
+              ],
+              [
+                258.4,
+                35.6
+              ],
+              [
+                257.9,
+                35.5
+              ],
+              [
+                22.0,
+                31.4
+              ]
+            ]
+          ],
+          "yearbook": [
+            {
+              "year": "2000",
+              "found_count": 5,
+              "settle_in_count": null,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2001",
+              "found_count": 7,
+              "settle_in_count": null,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2002",
+              "found_count": 10,
+              "settle_in_count": null,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2003",
+              "found_count": 6,
+              "settle_in_count": null,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2004",
+              "found_count": 7,
+              "settle_in_count": null,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2005",
+              "found_count": 11,
+              "settle_in_count": null,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2006",
+              "found_count": 6,
+              "settle_in_count": 1,
+              "move_out_count": 2,
+              "loss_count": null
+            },
+            {
+              "year": "2007",
+              "found_count": 7,
+              "settle_in_count": 1,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2008",
+              "found_count": 6,
+              "settle_in_count": null,
+              "move_out_count": 1,
+              "loss_count": null
+            },
+            {
+              "year": "2009",
+              "found_count": 8,
+              "settle_in_count": 1,
+              "move_out_count": null,
+              "loss_count": null
+            },
+            {
+              "year": "2010",
+              "found_count": 6,
+              "settle_in_count": 1,
+              "move_out_count": 2,
+              "loss_count": null
+            },
+            {
+              "year": "2011",
+              "found_count": 9,
+              "settle_in_count": 8,
+              "move_out_count": 4,
+              "loss_count": null
+            },
+            {
+              "year": "2012",
+              "found_count": 8,
+              "settle_in_count": 7,
+              "move_out_count": 2,
+              "loss_count": null
+            },
+            {
+              "year": "2013",
+              "found_count": 4,
+              "settle_in_count": 1,
+              "move_out_count": 4,
+              "loss_count": null
+            },
+            {
+              "year": "2014",
+              "found_count": 6,
+              "settle_in_count": 9,
+              "move_out_count": 5,
+              "loss_count": null
+            },
+            {
+              "year": "2015",
+              "found_count": 9,
+              "settle_in_count": 5,
+              "move_out_count": 13,
+              "loss_count": null
+            },
+            {
+              "year": "2016",
+              "found_count": 19,
+              "settle_in_count": 10,
+              "move_out_count": 10,
+              "loss_count": null
+            },
+            {
+              "year": "2017",
+              "found_count": 11,
+              "settle_in_count": 6,
+              "move_out_count": 29,
+              "loss_count": null
+            },
+            {
+              "year": "2018",
+              "found_count": 16,
+              "settle_in_count": 12,
+              "move_out_count": 15,
+              "loss_count": null
+            },
+            {
+              "year": "2019",
+              "found_count": 30,
+              "settle_in_count": 41,
+              "move_out_count": 25,
+              "loss_count": null
+            },
+            {
+              "year": "2020",
+              "found_count": 36,
+              "settle_in_count": 26,
+              "move_out_count": 5,
+              "loss_count": null
+            },
+            {
+              "year": "2021",
+              "found_count": 20,
+              "settle_in_count": 50,
+              "move_out_count": 14,
+              "loss_count": null
+            },
+            {
+              "year": "2022",
+              "found_count": 11,
+              "settle_in_count": 38,
+              "move_out_count": 19,
+              "loss_count": null
+            },
+            {
+              "year": "2023",
+              "found_count": 2,
+              "settle_in_count": 42,
+              "move_out_count": 24,
+              "loss_count": null
+            },
+            {
+              "year": "2024",
+              "found_count": 1,
+              "settle_in_count": 37,
+              "move_out_count": 27,
+              "loss_count": null
+            },
+            {
+              "year": "2025",
+              "found_count": 1,
+              "settle_in_count": 21,
+              "move_out_count": 27,
+              "loss_count": null
+            },
+            {
+              "year": "2026",
+              "found_count": null,
+              "settle_in_count": 20,
+              "move_out_count": 47,
+              "loss_count": null
+            }
+          ],
+          "industries": [
+            {
+              "name": "信息传输、软件和信息技术服务业",
+              "office_count": 103,
+              "reg_count": 311,
+              "total_count": 414
+            },
+            {
+              "name": "科学研究和技术服务业",
+              "office_count": 72,
+              "reg_count": 161,
+              "total_count": 233
+            },
+            {
+              "name": "租赁和商务服务业",
+              "office_count": 41,
+              "reg_count": 135,
+              "total_count": 176
+            },
+            {
+              "name": "批发和零售业",
+              "office_count": 34,
+              "reg_count": 141,
+              "total_count": 175
+            },
+            {
+              "name": "建筑业",
+              "office_count": 23,
+              "reg_count": 96,
+              "total_count": 119
+            },
+            {
+              "name": "制造业",
+              "office_count": 13,
+              "reg_count": 32,
+              "total_count": 45
+            },
+            {
+              "name": "文化、体育和娱乐业",
+              "office_count": 5,
+              "reg_count": 27,
+              "total_count": 32
+            },
+            {
+              "name": "住宿和餐饮业",
+              "office_count": 4,
+              "reg_count": 14,
+              "total_count": 18
+            },
+            {
+              "name": "房地产业",
+              "office_count": 4,
+              "reg_count": 14,
+              "total_count": 18
+            },
+            {
+              "name": "水利、环境和公共设施管理业",
+              "office_count": 4,
+              "reg_count": 3,
+              "total_count": 7
+            }
+          ],
+          "list_enterprises": [
+            {
+              "name": "高新企业",
+              "office_count": 76,
+              "reg_count": 96,
+              "total_count": 172
+            },
+            {
+              "name": "规模以上服务业",
+              "office_count": 50,
+              "reg_count": 52,
+              "total_count": 102
+            },
+            {
+              "name": "专精特新中小企业",
+              "office_count": 37,
+              "reg_count": 21,
+              "total_count": 58
+            },
+            {
+              "name": "创新型中小企业",
+              "office_count": 26,
+              "reg_count": 10,
+              "total_count": 36
+            },
+            {
+              "name": "科技型中小企业",
+              "office_count": 25,
+              "reg_count": 31,
+              "total_count": 56
+            },
+            {
+              "name": "瞪羚",
+              "office_count": 22,
+              "reg_count": 13,
+              "total_count": 35
+            },
+            {
+              "name": "规模以上批发和零售业",
+              "office_count": 15,
+              "reg_count": 14,
+              "total_count": 29
+            },
+            {
+              "name": "专精特新小巨人",
+              "office_count": 10,
+              "reg_count": 3,
+              "total_count": 13
+            },
+            {
+              "name": "企业技术中心",
+              "office_count": 10,
+              "reg_count": 1,
+              "total_count": 11
+            },
+            {
+              "name": "规模以上工业",
+              "office_count": 7,
+              "reg_count": 9,
+              "total_count": 16
+            },
+            {
+              "name": "国内上市",
+              "office_count": 7,
+              "reg_count": 0,
+              "total_count": 7
+            },
+            {
+              "name": "中国新经济企业500强",
+              "office_count": 6,
+              "reg_count": 0,
+              "total_count": 6
+            },
+            {
+              "name": "技术创新示范企业",
+              "office_count": 5,
+              "reg_count": 1,
+              "total_count": 6
+            },
+            {
+              "name": "雏鹰企业",
+              "office_count": 5,
+              "reg_count": 0,
+              "total_count": 5
+            },
+            {
+              "name": "制造业单项冠军",
+              "office_count": 3,
+              "reg_count": 0,
+              "total_count": 3
+            },
+            {
+              "name": "500强企业",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "制造业500强",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "民营500强",
+              "office_count": 2,
+              "reg_count": 0,
+              "total_count": 2
+            },
+            {
+              "name": "规模以上住宿和餐饮业",
+              "office_count": 1,
+              "reg_count": 4,
+              "total_count": 5
+            },
+            {
+              "name": "民营制造业500强",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "港股上市",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "绿色产品设计",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            },
+            {
+              "name": "绿色工厂",
+              "office_count": 1,
+              "reg_count": 0,
+              "total_count": 1
+            }
+          ],
+          "capital_distribution": [
+            {
+              "name": "1000-5000万",
+              "office_count": 79,
+              "reg_count": 214,
+              "total_count": 293
+            },
+            {
+              "name": "100万以下",
+              "office_count": 65,
+              "reg_count": 326,
+              "total_count": 391
+            },
+            {
+              "name": "100万-300万",
+              "office_count": 56,
+              "reg_count": 244,
+              "total_count": 300
+            },
+            {
+              "name": "500万-1000万",
+              "office_count": 50,
+              "reg_count": 141,
+              "total_count": 191
+            },
+            {
+              "name": "5000万-1亿",
+              "office_count": 22,
+              "reg_count": 36,
+              "total_count": 58
+            },
+            {
+              "name": "1亿以上",
+              "office_count": 22,
+              "reg_count": 9,
+              "total_count": 31
+            },
+            {
+              "name": "300万-500万",
+              "office_count": 14,
+              "reg_count": 52,
+              "total_count": 66
+            }
+          ],
+          "duration_distribution": [
+            {
+              "name": "10年以上",
+              "office_count": 124,
+              "reg_count": 293,
+              "total_count": 417
+            },
+            {
+              "name": "5-10年",
+              "office_count": 111,
+              "reg_count": 362,
+              "total_count": 473
+            },
+            {
+              "name": "1-3年",
+              "office_count": 34,
+              "reg_count": 156,
+              "total_count": 190
+            },
+            {
+              "name": "3-5年",
+              "office_count": 33,
+              "reg_count": 151,
+              "total_count": 184
+            },
+            {
+              "name": "1年及以下",
+              "office_count": 6,
+              "reg_count": 59,
+              "total_count": 65
+            }
+          ]
+        }
+      ],
+      "resident_enterprises": [
+        {
+          "index": 1,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "科锐尔人力资源服务(苏州)有限公司",
+          "name_id": "37622fcc70053408",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳市-龙岗区-冲之大道深圳华为坂田园区-F区F区",
+          "reg_address": "苏州工业园区星湖街328号创意产业园10-7F单元",
+          "office_city": "深圳市",
+          "reg_city": "苏州市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 2,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "外企德科数字技术有限公司",
+          "name_id": "42f7ef99376aa9f6",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "广东-深圳-龙岗区深圳华为坂田园区-F区",
+          "reg_address": "上海市黄浦区中山南路589号7层",
+          "office_city": "深圳市",
+          "reg_city": "上海市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 3,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "华为终端(深圳)有限公司",
+          "name_id": "37623021333f33f8",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳市龙岗区五和大道深圳华为坂田园区-B区",
+          "reg_address": "深圳市龙岗区坂田华为基地B区2号楼",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 4,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "华为投资控股有限公司",
+          "name_id": "37622ff12c8533eb",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳市龙岗区珠三角环线高速深圳华为坂田园区-B区",
+          "reg_address": "深圳市龙岗区坂田华为基地B区1号楼",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 5,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "深圳艺腾生态有限公司",
+          "name_id": "3a19bf5b5f2b4f64",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "广东省龙岗区深圳市龙岗区五和大道深圳华为坂田园区-G区",
+          "reg_address": "深圳市龙华区民治街道新牛社区嘉龙山庄嘉华园112栋整套",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 6,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "华为终端有限公司",
+          "name_id": "37632768e7e6913b",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳华为坂田园区-F区101室",
+          "reg_address": "广东省东莞市松山湖园区新城路2号",
+          "office_city": "深圳市",
+          "reg_city": "东莞市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 7,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "欧艾斯设施管理服务(上海)有限公司",
+          "name_id": "37632768b0a69be3",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳华为坂田园区-G区华为旗舰店",
+          "reg_address": "上海市杨浦区翔殷路1088号17楼",
+          "office_city": "深圳市",
+          "reg_city": "上海市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 8,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "广州索迪斯管理服务有限公司",
+          "name_id": "3762301af9bf34a4",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳华为坂田园区G区-北门",
+          "reg_address": "广州市越秀区越华路112号31层04单元(仅限办公)",
+          "office_city": "深圳市",
+          "reg_city": "广州市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 9,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "江苏润和软件股份有限公司",
+          "name_id": "37622fc44305327f",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳华为坂田园区-D区2栋",
+          "reg_address": "南京市雨花台区软件大道168号",
+          "office_city": "深圳市",
+          "reg_city": "南京市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 10,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "中软国际科技服务有限公司",
+          "name_id": "37622fc616853c7c",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳华为坂田园区-D区1",
+          "reg_address": "西安市高新区云水一路3639号中软国际西安科技园F1 座",
+          "office_city": "深圳市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 11,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "武汉佰钧成技术有限责任公司",
+          "name_id": "3762300705bf3ff0",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳华为坂田园区-H区1",
+          "reg_address": "武汉东湖开发区关山一路华中曙光软件园二期研发楼",
+          "office_city": "深圳市",
+          "reg_city": "武汉市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 12,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "深圳市海思半导体有限公司",
+          "name_id": "37622fbbd48536b9",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "广东省深圳市龙岗区深圳华为坂田园区H区H1座",
+          "reg_address": "深圳市龙岗区坂田华为基地华为电气生产中心",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 13,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "深圳华服商务有限公司",
+          "name_id": "3dbfd9c40c2a516a",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "广东省龙岗区深圳市龙岗区稼先路深圳华为坂田园区J区南门东侧约50米",
+          "reg_address": "深圳市龙岗区坂田街道岗头社区稼先路1998号华创云轩A520",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 14,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "深圳华为云计算技术有限公司",
+          "name_id": "3efe2ce146ebf67b",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "广东省龙岗区深圳市龙岗区稼先路深圳华为坂田园区-G区",
+          "reg_address": "深圳市龙岗区坂田街道万科城社区华为公司华为总部办公楼101",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 15,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "华为终端有限公司深圳分公司",
+          "name_id": "3872ebdd256abe1f",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳市龙岗区稼先路深圳华为坂田园区-G区",
+          "reg_address": "深圳市龙岗区坂田街道天安云谷产业园一期1栋A座",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 16,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "广州思信电子科技有限公司",
+          "name_id": "37622fcbd90530fd",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳市龙岗区五和大道深圳华为坂田园区-D区",
+          "reg_address": "广州市黄埔区彩频路16号1栋412房",
+          "office_city": "深圳市",
+          "reg_city": "广州市",
+          "is_cross_city_onsite": true,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 17,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "软通动力信息技术(集团)股份有限公司",
+          "name_id": "37622fffa7ff3776",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳华为坂田园区F区F1座111",
+          "reg_address": "北京市海淀区西北旺东路10号院东区16号楼5层502",
+          "office_city": "深圳市",
+          "reg_city": "北京市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 18,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "深圳物格服务管理有限公司",
+          "name_id": "3bac53574f2a0e6d",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳华为坂田园区F区F1座F1",
+          "reg_address": "深圳市龙岗区坂田街道万科城社区华为公司华为公司科研楼5座101",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 19,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "华为技术有限公司",
+          "name_id": "37622fed9ec53a1c",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳龙岗区深圳龙岗区深圳华为坂田园区E区E1座E区",
+          "reg_address": "深圳市龙岗区坂田华为总部办公楼",
+          "office_city": "深圳市",
+          "reg_city": "深圳市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 20,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "华为云计算技术有限公司",
+          "name_id": "3bafbbf283aa0c1d",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "广东省龙岗区深圳市龙岗区张衡路深圳华为坂田园区-E区",
+          "reg_address": "贵州省贵安新区黔中大道交兴功路华为云数据中心",
+          "office_city": "深圳市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 21,
+          "building_name": "深圳华为坂田园区",
+          "building_id": "512d628d5f5bca6b",
+          "building_city": "深圳市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "聚思鸿信息技术服务(大连)有限公司",
+          "name_id": "37622fd8b3453c7a",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "深圳-龙岗区深圳华为坂田园区F区-西门",
+          "reg_address": "辽宁省大连高新技术产业园区汇贤园6A-1号10号楼5层",
+          "office_city": "深圳市",
+          "reg_city": "大连市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 22,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "武汉赢联数据技术股份有限公司西安分公司",
+          "name_id": "3d745469aa2baf50",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁A501室A060号",
+          "reg_address": "陕西省西安市高新区科技五路20号和发智能大厦B座201室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 23,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "虹盟科技(陕西)有限公司",
+          "name_id": "3e96ccd815aa20c5",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁A座501室A121号",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 24,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安云易贸信息科技有限公司",
+          "name_id": "40c56dc979aa2455",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁B座503室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 25,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西讯宏祥电子商务有限公司",
+          "name_id": "402e02d6986a230e",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁B608-3号",
+          "reg_address": "陕西省西安市雁塔区雁塔西路161号世纪经典大厦B座14楼1405-YX525(集群)",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 26,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安启轩通信有限责任公司",
+          "name_id": "57ca07ea0eb263b3",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁C座402室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 27,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西数多多数据信息咨询有限公司",
+          "name_id": "3ad512f2a4ebfe04",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市高新区丈八街办科技二路西安软件园太白阁306",
+          "reg_address": "陕西省西安市高新区唐延路25号银河新坐标A座2幢11204室D293",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 28,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "浙江优创信息技术有限公司西安分公司",
+          "name_id": "3b32570039ab587a",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号软件园汉韵阁A座501室B071号",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 29,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安云网信通信息科技有限公司",
+          "name_id": "3ddab697b5ea8de3",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁A座501室B016号",
+          "reg_address": "陕西省西安市高新区高新一路18号海归楼咖啡街区-705-1号楼(海归楼)10501-17",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 30,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "上海隽壅精密工业设备有限公司",
+          "name_id": "37622fff92bf3aab",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市科技二路68号西安软件园汉韵阁C301",
+          "reg_address": "浦东新区老港镇良欣路456号2幢475室",
+          "office_city": "西安市",
+          "reg_city": "上海市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 31,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安新世联电子科技有限公司",
+          "name_id": "3c7d091f1a2bf9c1",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室75",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 32,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安冰星图文快印有限公司",
+          "name_id": "37622fffa87f3601",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路西安软件园唐乐阁C101室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 33,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "江西旺众企业服务有限公司",
+          "name_id": "4418d61852aaddc6",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西-西安-雁塔区西安软件园",
+          "reg_address": "江西省南昌市南昌县小蓝经济技术开发区小蓝中大道346号16栋南面二楼租赁003号教室",
+          "office_city": "西安市",
+          "reg_city": "南昌市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 34,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安星网天线技术有限公司",
+          "name_id": "376230299abf35bb",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园(科技二路)E座103室",
+          "reg_address": "陕西省西安市高新区纬二十六路369号中交科技城西区7号楼",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 35,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "金盟弘信(陕西)信息科技有限公司",
+          "name_id": "44fa0d11712ac59f",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区锦业一路西安高新西安软件园",
+          "reg_address": "陕西省西安市雁塔区电子二路77号荣禾城市理想2幢1单元7层712号",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 36,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "北京易用视点科技有限公司",
+          "name_id": "37623004febf332b",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区锦业一路西安高新西安软件园",
+          "reg_address": "北京市石景山区八大处路49号院6号楼二层202号",
+          "office_city": "西安市",
+          "reg_city": "北京市",
+          "is_cross_city_onsite": true,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 37,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "北京盈养科技有限公司",
+          "name_id": "43e5b83e426be5a8",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区锦业一路西安高新西安软件园",
+          "reg_address": "北京市门头沟区莲石湖西路98号院13号楼2层228室",
+          "office_city": "西安市",
+          "reg_city": "北京市",
+          "is_cross_city_onsite": true,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 38,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "上海华颐医疗科技有限公司",
+          "name_id": "3762302840ff3993",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区锦业一路西安高新西安软件园",
+          "reg_address": "中国(上海)自由贸易试验区临港新片区环湖西二路888号C楼",
+          "office_city": "西安市",
+          "reg_city": "上海市",
+          "is_cross_city_onsite": true,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 39,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西沐通瑞浩建设工程有限公司",
+          "name_id": "40a29d5e842a80e2",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室01",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 40,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安欣幸福农业科技有限公司",
+          "name_id": "42afc07109eb91ec",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁H座503室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 41,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安金隅企业管理有限公司",
+          "name_id": "44c6cbac79aab9a9",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园2幢3302室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 42,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "云信世纪(苏州)科技有限公司西安分公司",
+          "name_id": "44ed2bb80ceb4cee",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号软件园发展中心科技开发楼5202室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 43,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安哈勃正辉绿色节能照明科技有限公司西安分公司",
+          "name_id": "42eaab431b6af18d",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区锦业一路西安软件园G座209",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 44,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "广州迈步网络技术有限公司",
+          "name_id": "3bb80a59546a1ff8",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园居家办公",
+          "reg_address": "广州市天河区中山大道建工路19号三楼-自编302房号",
+          "office_city": "西安市",
+          "reg_city": "广州市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 45,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "电装智能科技(上海)有限公司西安分公司工会委员会",
+          "name_id": "3dce7637332a0d29",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "西安高新区科技二路68号西安软件园秦风阁E401",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 46,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "上海维搭信息科技有限公司",
+          "name_id": "42bba9b20dab785e",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园1F",
+          "reg_address": "中国(上海)自由贸易试验区张江路625号北二层A区",
+          "office_city": "西安市",
+          "reg_city": "上海市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 47,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西产教融创实业集团有限公司",
+          "name_id": "3dccea4c3dea5c60",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园技术开发楼F座201室",
+          "reg_address": "陕西省西安市高新区鱼化一路金泰新理城3期3幢2单元1层20102室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 48,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安柯莱生物科技有限公司",
+          "name_id": "37622fee5e053e7e",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "西安市高新区科技二路68号软件园发展中心科技开发楼1302室303号",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 49,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西圣安物业管理有限公司",
+          "name_id": "37622fe3cd453ea1",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园(科技二路)68号",
+          "reg_address": "陕西省西安市雁塔区太白南路269号",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 50,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "联想云领(成都)科技有限公司",
+          "name_id": "376230106dbf3235",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园G座HW",
+          "reg_address": "成都市武侯区武侯新城管委会武青南路33号1栋",
+          "office_city": "西安市",
+          "reg_city": "成都市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 51,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安协同智联信息科技有限公司",
+          "name_id": "3c7d0637852bf804",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园(科技二路)西安软件园汉韵阁D座101",
+          "reg_address": "陕西省西安市高新区高新五路2号创新数码时空A302",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 52,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安滕阁建设工程有限公司",
+          "name_id": "37622fccbc053475",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区·金贸国际(西安软件园东)泰华金贸国际-9号楼F12-1201",
+          "reg_address": "陕西省西安市高新区沣惠南路16号泰华金贸国际9号楼1201-5",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 53,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安乾唐信息技术有限公司",
+          "name_id": "3762302399bf3a9f",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区·金贸国际(西安软件园东)泰华金贸国际-9号楼F13",
+          "reg_address": "西安市高新区沣惠南路16号泰华金贸国际第17幢1单元13层11303号房",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 54,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西大长安实业有限公司",
+          "name_id": "579429493772405e",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区·金贸国际(西安软件园东)泰华金贸国际-9号楼F12-1203",
+          "reg_address": "西安市高新区沣惠南路16号泰华金贸国际9号楼1单元12层11203号房104室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 55,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西立安科技有限公司",
+          "name_id": "3f30cd1f726bf630",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区·金贸国际(西安软件园东)泰华金贸国际-9号楼F29-2906",
+          "reg_address": "陕西省西咸新区沣西新城西部云谷二期7A栋3层303室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 56,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安合腾建筑工程有限公司",
+          "name_id": "3e89b09a2d2a18f7",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室37",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 57,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安智界企业管理合伙企业(有限合伙)",
+          "name_id": "46576c8183074400",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园2栋5201-1室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 58,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "安北新元(西安)信息科技有限公司",
+          "name_id": "3d9bf9f08f6a6de5",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园汉韵阁B301",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 59,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西思迈实业有限公司",
+          "name_id": "37622ffa40bf3576",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区·金贸国际(西安软件园东)泰华金贸国际-8号楼F6-601",
+          "reg_address": "陕西省西安市高新区沣惠南路16号泰华金贸国际16幢10601室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 60,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "贝优特技术有限公司西安分公司",
+          "name_id": "37622fb940453d58",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区·金贸国际(西安软件园东)泰华金贸国际-8号楼F18",
+          "reg_address": "陕西省西安市高新区沣惠南路16号泰华金贸国际16幢1单元18层11802室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 61,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安九索数据技术有限公司",
+          "name_id": "37622fed2f453126",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安九索数据西安软件园D座5楼",
+          "reg_address": "西安市高新区丈八街办锦业一路11号国家服务外包示范基地一区D座501",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 62,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "信捷建筑装饰(陕西)集团有限公司",
+          "name_id": "3d127be1226bc62b",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市雁塔区锦业一路34号西安软件园研发大厦903室",
+          "reg_address": "陕西省西安市高新区天谷六路789号2幢11楼1104室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 63,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "湖南淼净环境科技有限公司",
+          "name_id": "3e53aa571c6b16b3",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市雁塔区科技三路西安软件园-西区",
+          "reg_address": "湖南省邵阳市新邵县酿溪镇畔田村第二期公租房3号门面",
+          "office_city": "西安市",
+          "reg_city": "邵阳市",
+          "is_cross_city_onsite": true,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 64,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西秦巴山水旅游发展有限责任公司",
+          "name_id": "37623026cc7f3a40",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技三路西南区研发楼西安软件园唐乐阁C102室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 65,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安创德科技有限公司",
+          "name_id": "37622fc90005331b",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "西安市高新区科技二路68号西安软件园秦风阁C座4层",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 66,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西爱茉信息技术服务有限公司",
+          "name_id": "37622fc4104534c5",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室39",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 67,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "江苏润和软件股份有限公司",
+          "name_id": "37622fc44305327f",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园软件大厦G座(北门)10楼",
+          "reg_address": "南京市雨花台区软件大道168号",
+          "office_city": "西安市",
+          "reg_city": "南京市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 68,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "益安智康(西安)科技有限公司",
+          "name_id": "45816977a898ec1c",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室98",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 69,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安柯影数智科技有限责任公司",
+          "name_id": "45477b810d8729c0",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室19",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 70,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "电装智能科技(上海)有限公司",
+          "name_id": "376230141abf3e88",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园软件大厦G座16层",
+          "reg_address": "中国(上海)自由贸易试验区郭守敬路498号浦东软件园17幢18401-18404室",
+          "office_city": "西安市",
+          "reg_city": "上海市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 71,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安数梦数据科技有限公司",
+          "name_id": "376230105bbf3d45",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室25",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 72,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "一粒麦子(西安)文化传播有限公司",
+          "name_id": "3fdef8fd086b3d08",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技三路西安软件园二期研发培训楼10701室",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 73,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西调皮猴网络科技有限公司",
+          "name_id": "3819dc4497eb3994",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室49",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 74,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "杭州亦仁科技有限公司",
+          "name_id": "3d24819fff2bc32e",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园1号",
+          "reg_address": "中国(浙江)自由贸易试验区杭州市滨江区西兴街道智慧之门中心3幢3704-3室",
+          "office_city": "西安市",
+          "reg_city": "杭州市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 75,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安启普检测有限公司",
+          "name_id": "41deaf2c712bf20e",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号创新信息大厦A座一层105号",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 76,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安诚挚沃德科技有限公司",
+          "name_id": "3a22a042daab4dc9",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号西安软件园秦风阁2幢3单元3302室10",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 77,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安方诺专利代理事务所(普通合伙)",
+          "name_id": "3eb4b67929aa4280",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安雁塔区西安软件园汉韵阁A座301",
+          "reg_address": "陕西省西安市高新区科技二路与沣惠南路十字16号泰华金贸国际4号楼2404户",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 78,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "陕西环宇易信软件股份有限公司",
+          "name_id": "37622ff1fd053ca6",
+          "settle_raw": "工商注册入驻",
+          "settle_class": "工商注册挂靠",
+          "office_address": "陕西省西安市高新区科技二路68号2幢3101号",
+          "reg_address": "-",
+          "office_city": "西安市",
+          "reg_city": "-",
+          "is_cross_city_onsite": false,
+          "source_type": "enterprise",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 79,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "合肥能济人力资源服务有限公司",
+          "name_id": "37622ff9b2bf3706",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市-雁塔区-科技二路68号西安软件园东区秦风阁F座",
+          "reg_address": "安徽省合肥市庐阳区双岗街道北一环路置地汇丰广场1110室",
+          "office_city": "西安市",
+          "reg_city": "合肥市",
+          "is_cross_city_onsite": true,
+          "source_type": "recruiting",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 80,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安邦客山数据科技有限公司",
+          "name_id": "3ba58b83e4ab96fb",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "陕西省西安市高新区丈八街办科技二路68号软件园汉韵阁A座501室",
+          "reg_address": "陕西省西安市曲江新区雁塔南路金辉环球广场C幢713室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        },
+        {
+          "index": 81,
+          "building_name": "西安软件园",
+          "building_id": "c7aab065c1a55825",
+          "building_city": "西安市",
+          "association_scope": "办公地址明细明确返回的楼宇ID",
+          "enterprise": "西安创汇网络通信有限责任公司",
+          "name_id": "37622fc23ac53fed",
+          "settle_raw": "办公地址入驻",
+          "settle_class": "实际办公入驻",
+          "office_address": "西安市高新区科技二路西安软件园汉韵阁C401室",
+          "reg_address": "陕西省西安市雁塔区科技路8号凯丽大厦1幢2单元23003室",
+          "office_city": "西安市",
+          "reg_city": "西安市",
+          "is_cross_city_onsite": false,
+          "source_type": "office",
+          "industry": "-",
+          "visit_status": "待拜访"
+        }
+      ],
+      "offsite_summary": {},
+      "relocation_signals": []
+    },
+    "affiliate_expansion": {
+      "enabled": true,
+      "probed": true,
+      "strategy": "自适应展开 Top 6（母体直属网点 3 条 < 15，自动增强穿透；已过滤投资/控股壳并优先成熟高资本实体）",
+      "total_invest_scanned": 21,
+      "wholly_operating_total": 4,
+      "wholly_shells_filtered": 3,
+      "probed_subsidiaries_count": 4,
+      "hit_subsidiaries_count": 4,
+      "added_office_records": 267,
+      "net_new_cities": [
+        "三明市",
+        "上海市",
+        "东莞市",
+        "中山市",
+        "临沂市",
+        "丽水市",
+        "乌兰察布市",
+        "乌鲁木齐市",
+        "伊犁哈萨克自治州",
+        "佛山市",
+        "保定市",
+        "兰州市",
+        "包头市",
+        "北京市",
+        "北海市",
+        "南京市",
+        "南宁市",
+        "南昌市",
+        "南通市",
+        "南阳市",
+        "厦门市",
+        "合肥市",
+        "吉安市",
+        "吉林市",
+        "呼和浩特市",
+        "哈尔滨市",
+        "嘉兴市",
+        "大庆市",
+        "大连市",
+        "天津市",
+        "太原市",
+        "威海市",
+        "宁波市",
+        "安顺市",
+        "宜昌市",
+        "宝鸡市",
+        "宣城市",
+        "巴中市",
+        "常州市",
+        "平凉市",
+        "广州市",
+        "庆阳市",
+        "延安市",
+        "延边朝鲜族自治州",
+        "开封市",
+        "徐州市",
+        "惠州市",
+        "成都市",
+        "扬州市",
+        "无锡市",
+        "昆明市",
+        "景德镇市",
+        "杭州市",
+        "柳州市",
+        "株洲市",
+        "桂林市",
+        "梧州市",
+        "武汉市",
+        "汕头市",
+        "沈阳市",
+        "沧州市",
+        "河源市",
+        "泉州市",
+        "泰州市",
+        "泸州市",
+        "济南市",
+        "海口市",
+        "淄博市",
+        "淮南市",
+        "淮安市",
+        "清远市",
+        "温州市",
+        "湖州市",
+        "潍坊市",
+        "潮州市",
+        "烟台市",
+        "焦作市",
+        "牡丹江市",
+        "珠海市",
+        "盐城市",
+        "石家庄市",
+        "福州市",
+        "绵阳市",
+        "肇庆市",
+        "舟山市",
+        "芜湖市",
+        "苏州市",
+        "荆州市",
+        "荆门市",
+        "菏泽市",
+        "蚌埠市",
+        "西宁市",
+        "许昌市",
+        "贵港市",
+        "贵阳市",
+        "赣州市",
+        "赤峰市",
+        "连云港市",
+        "通辽市",
+        "邢台市",
+        "郑州市",
+        "鄂尔多斯市",
+        "重庆市",
+        "银川市",
+        "镇江市",
+        "长春市",
+        "长沙市",
+        "雅安市",
+        "青岛市",
+        "黄石市",
+        "黔东南苗族侗族自治州"
+      ],
+      "net_new_buildings": [
+        "万科广场-五期",
+        "万科金融中心",
+        "万达广场",
+        "万达广场写字楼",
+        "万里大厦",
+        "三鼎大厦",
+        "世基大厦",
+        "中国人寿大厦",
+        "中国人寿财险大厦",
+        "中海大厦",
+        "乌兰察布数码大厦",
+        "云旅天下众创空间",
+        "光谷软件园写字楼",
+        "华星时代广场",
+        "华润大厦"
+      ],
+      "group_affiliate_map": {
+        "上海莫塞尔贸易有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "东莞绿苑实业投资有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "华为技术有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "华为培训(东莞)有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "成都华为高新投资有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "深圳慧通商务有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "哈勃科技创业投资有限公司": {
+          "ratio": "100%",
+          "relation": "集团全资子公司"
+        },
+        "华为终端(深圳)有限公司": {
+          "ratio": "67.95%",
+          "relation": "集团控股关联方"
+        }
+      },
+      "subsidiary_profiles": [
+        {
+          "name": "华为技术有限公司",
+          "ratio": "100%",
+          "found_date": "1987-09-15",
+          "reg_capital": "411.41 亿元",
+          "office_records": 217,
+          "cities": [
+            "三明市",
+            "上海市",
+            "东莞市",
+            "中山市",
+            "临沂市",
+            "丽水市",
+            "乌鲁木齐市",
+            "佛山市",
+            "保定市",
+            "兰州市",
+            "北京市",
+            "北海市",
+            "南京市",
+            "南宁市",
+            "南昌市",
+            "南通市",
+            "南阳市",
+            "厦门市",
+            "合肥市",
+            "吉安市",
+            "吉林市",
+            "呼和浩特市",
+            "哈尔滨市",
+            "大连市",
+            "天津市",
+            "太原市",
+            "威海市",
+            "宁波市",
+            "安顺市",
+            "宜昌市",
+            "宝鸡市",
+            "宣城市",
+            "常州市",
+            "平凉市",
+            "广州市",
+            "庆阳市",
+            "延安市",
+            "开封市",
+            "徐州市",
+            "惠州市",
+            "成都市",
+            "扬州市",
+            "无锡市",
+            "昆明市",
+            "景德镇市",
+            "杭州市",
+            "柳州市",
+            "株洲市",
+            "桂林市",
+            "梧州市",
+            "武汉市",
+            "汕头市",
+            "沈阳市",
+            "沧州市",
+            "河源市",
+            "泉州市",
+            "泰州市",
+            "泸州市",
+            "济南市",
+            "海口市",
+            "淄博市",
+            "淮南市",
+            "淮安市",
+            "深圳市",
+            "湖州市",
+            "潮州市",
+            "烟台市",
+            "焦作市",
+            "珠海市",
+            "盐城市",
+            "石家庄市",
+            "福州市",
+            "绵阳市",
+            "肇庆市",
+            "芜湖市",
+            "苏州市",
+            "荆州市",
+            "荆门市",
+            "菏泽市",
+            "西宁市",
+            "西安市",
+            "贵港市",
+            "贵阳市",
+            "赣州市",
+            "邢台市",
+            "郑州市",
+            "重庆市",
+            "银川市",
+            "镇江市",
+            "长春市",
+            "长沙市",
+            "雅安市",
+            "青岛市",
+            "黔东南苗族侗族自治州"
+          ],
+          "buildings": [
+            "万科广场-五期",
+            "万科金融中心",
+            "中国人寿大厦",
+            "中国人寿财险大厦",
+            "云旅天下众创空间",
+            "光谷软件园写字楼",
+            "华星时代广场",
+            "华润大厦"
+          ],
+          "net_new_cities": [
+            "三明市",
+            "上海市",
+            "东莞市",
+            "中山市",
+            "临沂市",
+            "丽水市",
+            "乌鲁木齐市",
+            "佛山市",
+            "保定市",
+            "兰州市",
+            "北京市",
+            "北海市",
+            "南京市",
+            "南宁市",
+            "南昌市",
+            "南通市",
+            "南阳市",
+            "厦门市",
+            "合肥市",
+            "吉安市",
+            "吉林市",
+            "呼和浩特市",
+            "哈尔滨市",
+            "大连市",
+            "天津市",
+            "太原市",
+            "威海市",
+            "宁波市",
+            "安顺市",
+            "宜昌市",
+            "宝鸡市",
+            "宣城市",
+            "常州市",
+            "平凉市",
+            "广州市",
+            "庆阳市",
+            "延安市",
+            "开封市",
+            "徐州市",
+            "惠州市",
+            "成都市",
+            "扬州市",
+            "无锡市",
+            "昆明市",
+            "景德镇市",
+            "杭州市",
+            "柳州市",
+            "株洲市",
+            "桂林市",
+            "梧州市",
+            "武汉市",
+            "汕头市",
+            "沈阳市",
+            "沧州市",
+            "河源市",
+            "泉州市",
+            "泰州市",
+            "泸州市",
+            "济南市",
+            "海口市",
+            "淄博市",
+            "淮南市",
+            "淮安市",
+            "湖州市",
+            "潮州市",
+            "烟台市",
+            "焦作市",
+            "珠海市",
+            "盐城市",
+            "石家庄市",
+            "福州市",
+            "绵阳市",
+            "肇庆市",
+            "芜湖市",
+            "苏州市",
+            "荆州市",
+            "荆门市",
+            "菏泽市",
+            "西宁市",
+            "贵港市",
+            "贵阳市",
+            "赣州市",
+            "邢台市",
+            "郑州市",
+            "重庆市",
+            "银川市",
+            "镇江市",
+            "长春市",
+            "长沙市",
+            "雅安市",
+            "青岛市",
+            "黔东南苗族侗族自治州"
+          ],
+          "net_new_buildings": [
+            "万科广场-五期",
+            "万科金融中心",
+            "中国人寿大厦",
+            "中国人寿财险大厦",
+            "云旅天下众创空间",
+            "光谷软件园写字楼",
+            "华星时代广场",
+            "华润大厦"
+          ],
+          "sample_address": "深圳市龙岗区坂田华为总部办公楼"
+        },
+        {
+          "name": "深圳慧通商务有限公司",
+          "ratio": "100%",
+          "found_date": "2004-06-07",
+          "reg_capital": "33.00 亿元",
+          "office_records": 48,
+          "cities": [
+            "上海市",
+            "乌兰察布市",
+            "伊犁哈萨克自治州",
+            "佛山市",
+            "包头市",
+            "南昌市",
+            "吉林市",
+            "呼和浩特市",
+            "哈尔滨市",
+            "嘉兴市",
+            "大庆市",
+            "太原市",
+            "宁波市",
+            "宝鸡市",
+            "巴中市",
+            "广州市",
+            "延边朝鲜族自治州",
+            "徐州市",
+            "成都市",
+            "无锡市",
+            "杭州市",
+            "武汉市",
+            "河源市",
+            "海口市",
+            "深圳市",
+            "清远市",
+            "温州市",
+            "潍坊市",
+            "牡丹江市",
+            "珠海市",
+            "石家庄市",
+            "舟山市",
+            "苏州市",
+            "荆州市",
+            "蚌埠市",
+            "西安市",
+            "许昌市",
+            "赤峰市",
+            "连云港市",
+            "通辽市",
+            "鄂尔多斯市",
+            "青岛市",
+            "黄石市"
+          ],
+          "buildings": [
+            "万达广场",
+            "万达广场写字楼",
+            "万里大厦",
+            "三鼎大厦",
+            "世基大厦",
+            "中国人寿大厦",
+            "中海大厦",
+            "乌兰察布数码大厦"
+          ],
+          "net_new_cities": [
+            "上海市",
+            "乌兰察布市",
+            "伊犁哈萨克自治州",
+            "佛山市",
+            "包头市",
+            "南昌市",
+            "吉林市",
+            "呼和浩特市",
+            "哈尔滨市",
+            "嘉兴市",
+            "大庆市",
+            "太原市",
+            "宁波市",
+            "宝鸡市",
+            "巴中市",
+            "广州市",
+            "延边朝鲜族自治州",
+            "徐州市",
+            "成都市",
+            "无锡市",
+            "杭州市",
+            "武汉市",
+            "河源市",
+            "海口市",
+            "清远市",
+            "温州市",
+            "潍坊市",
+            "牡丹江市",
+            "珠海市",
+            "石家庄市",
+            "舟山市",
+            "苏州市",
+            "荆州市",
+            "蚌埠市",
+            "许昌市",
+            "赤峰市",
+            "连云港市",
+            "通辽市",
+            "鄂尔多斯市",
+            "青岛市",
+            "黄石市"
+          ],
+          "net_new_buildings": [
+            "万达广场",
+            "万达广场写字楼",
+            "万里大厦",
+            "三鼎大厦",
+            "世基大厦",
+            "中国人寿大厦",
+            "中海大厦",
+            "乌兰察布数码大厦"
+          ],
+          "sample_address": "深圳市龙岗区坂田华为基地华为电气科研中心"
+        },
+        {
+          "name": "上海莫塞尔贸易有限公司",
+          "ratio": "100%",
+          "found_date": "2010-04-26",
+          "reg_capital": "1.02 亿元",
+          "office_records": 1,
+          "cities": [
+            "上海市"
+          ],
+          "buildings": [],
+          "net_new_cities": [
+            "上海市"
+          ],
+          "net_new_buildings": [],
+          "sample_address": "上海市青浦区金泽镇港悦路300号E区E13栋负二楼457室"
+        },
+        {
+          "name": "华为培训(东莞)有限公司",
+          "ratio": "100%",
+          "found_date": "2017-03-07",
+          "reg_capital": "5,000.00 万元",
+          "office_records": 1,
+          "cities": [
+            "东莞市"
+          ],
+          "buildings": [],
+          "net_new_cities": [
+            "东莞市"
+          ],
+          "net_new_buildings": [],
+          "sample_address": "广东省东莞市松山湖园区大学路10号3栋415室"
+        }
+      ],
+      "errors": []
+    },
+    "building_forensics": {
+      "dry_run": false,
+      "analysis_mode": "enterprise",
+      "sweep_enabled": true,
+      "deep_probe_enabled": true,
+      "affiliate_expand_enabled": true,
+      "summary_kpis": {
+        "anchor_industry": "信息传输、软件和信息技术服务业",
+        "industry_cr3_pct": "约 71.0%（推算）",
+        "vacancy_risk_buildings": 1,
+        "sibling_cluster_count": 4,
+        "probed_tenants": 10,
+        "external_probed_tenants": 10,
+        "group_affiliate_tenants": 0,
+        "high_risk_tenants": 2,
+        "historical_risk_tenants": 5,
+        "active_bid_tenants": 8,
+        "onsite_partner_count": 12,
+        "expansion_lead_count": 2,
+        "elite_high_tech_total": 107,
+        "elite_giant_total": 76
+      },
+      "industry_clusters": [
+        {
+          "industry": "信息传输、软件和信息技术服务业",
+          "office_count": 111,
+          "reg_count": 311,
+          "share_hint": "约 34.3%（推算，主力锚定业态）"
+        },
+        {
+          "industry": "科学研究和技术服务业",
+          "office_count": 75,
+          "reg_count": 161,
+          "share_hint": "约 23.1%（推算）"
+        },
+        {
+          "industry": "租赁和商务服务业",
+          "office_count": 44,
+          "reg_count": 135,
+          "share_hint": "约 13.6%（推算）"
+        },
+        {
+          "industry": "批发和零售业",
+          "office_count": 35,
+          "reg_count": 141,
+          "share_hint": "约 10.8%（推算）"
+        },
+        {
+          "industry": "建筑业",
+          "office_count": 23,
+          "reg_count": 96,
+          "share_hint": "约 7.1%（推算）"
+        },
+        {
+          "industry": "制造业",
+          "office_count": 18,
+          "reg_count": 32,
+          "share_hint": "约 5.6%（推算）"
+        },
+        {
+          "industry": "文化、体育和娱乐业",
+          "office_count": 5,
+          "reg_count": 27,
+          "share_hint": "约 1.5%（推算）"
+        },
+        {
+          "industry": "房地产业",
+          "office_count": 5,
+          "reg_count": 14,
+          "share_hint": "约 1.5%（推算）"
+        }
+      ],
+      "vacancy_and_risk": [
+        {
+          "building": "深圳华为坂田园区",
+          "total_enterprises": 21,
+          "actual_office_ratio": "约 100.0%（推算）",
+          "abnormal_or_inactive_hint": "实际办公存续率约 81.0%（推算）",
+          "yearbook_net_flow": "未返回年鉴迁移记录",
+          "risk_level": "健康活跃"
+        },
+        {
+          "building": "西安软件园",
+          "total_enterprises": 1330,
+          "actual_office_ratio": "约 24.6%（推算）",
+          "abnormal_or_inactive_hint": "异常经营 151 家；实际办公存续率约 39.8%（推算）",
+          "yearbook_net_flow": "2026 年迁入 20 / 迁出 47 / 灭失 0（净流出 27） ｜ 近3年：2024年(+10) → 2025年(-6) → 2026年(-27)",
+          "risk_level": "空置/加速外流关注"
+        }
+      ],
+      "sibling_clusters": [
+        {
+          "building": "深圳华为坂田园区",
+          "basis": "工商股权记录确认（同楼集团全资/控股实体）",
+          "member_count": 3,
+          "members": "华为技术有限公司、华为投资控股有限公司、华为终端(深圳)有限公司",
+          "note": "经对外投资工商股权记录确认属同一集团内部关联实体，园区走访时已自动与外部潜在客源隔离"
+        },
+        {
+          "building": "深圳华为坂田园区",
+          "basis": "同楼相同品牌前缀（华为）",
+          "member_count": 7,
+          "members": "华为云计算技术有限公司、华为技术有限公司、华为投资控股有限公司、华为终端(深圳)有限公司、华为终端有限公司、华为终端有限公司深圳分公司 等7家",
+          "note": "同楼存在关联/兄弟主体线索，建议核验集团统一采购或关联办公归口"
+        },
+        {
+          "building": "西安软件园",
+          "basis": "同楼同层/同室聚合（西安市雁塔区锦业一路西安高新西安软件）",
+          "member_count": 4,
+          "members": "上海华颐医疗科技有限公司、北京易用视点科技有限公司、北京盈养科技有限公司、金盟弘信(陕西)信息科技有限公司",
+          "note": "同楼存在关联/兄弟主体线索，建议核验集团统一采购或关联办公归口"
+        },
+        {
+          "building": "西安软件园",
+          "basis": "同楼相同品牌前缀（电装）",
+          "member_count": 2,
+          "members": "电装智能科技(上海)有限公司、电装智能科技(上海)有限公司西安分公司工会委员会",
+          "note": "同楼存在关联/兄弟主体线索，建议核验集团统一采购或关联办公归口"
+        }
+      ],
+      "building_prestige_profiles": [
+        {
+          "building": "深圳华为坂田园区",
+          "property_type": "产业园",
+          "prestige_tier": "S级·头部名企总部地标",
+          "elite_summary": "高新企业(11家)、专精特新小巨人(1家)、专精特新中小企业(2家)、瞪羚(4家)、独角兽(1家)、500强企业(2家)",
+          "high_tech_count": 11,
+          "giant_count": 7,
+          "top500_count": 6,
+          "high_capital_ratio": "约 85.7%（推算）",
+          "mature_tenant_ratio": "约 90.5%（推算）",
+          "yearbook_trend": "暂无年鉴轨迹",
+          "yearbook_series": "-",
+          "is_accelerating_outflow": false,
+          "hardware_spec": "自有/未披露硬件参数",
+          "honor_aliases": "-"
+        },
+        {
+          "building": "西安软件园",
+          "property_type": "产业园",
+          "prestige_tier": "S级·高密度科创/名企地标",
+          "elite_summary": "高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)",
+          "high_tech_count": 96,
+          "giant_count": 69,
+          "top500_count": 6,
+          "high_capital_ratio": "约 39.9%（推算）",
+          "mature_tenant_ratio": "约 76.3%（推算）",
+          "yearbook_trend": "加速净流出（招商挖角/搬迁外溢窗口）",
+          "yearbook_series": "2024年(+10) → 2025年(-6) → 2026年(-27)",
+          "is_accelerating_outflow": true,
+          "hardware_spec": "均租 52.86元/m²⋅月 ｜ 物业费 1.5元/㎡/月 ｜ 楼层 地上 12 / 地下 1 / 共 13 ｜ 车位 共 316 ｜ 商圈 丈八北路",
+          "honor_aliases": "国家外包示范基地、陕西省首批文化产业示范园区、西安高新西安软件园-南区"
+        }
+      ],
+      "building_comparison": [
+        {
+          "building": "深圳华为坂田园区",
+          "city": "深圳市",
+          "property_type": "产业园",
+          "prestige_tier": "S级·头部名企总部地标",
+          "total_enterprises": 21,
+          "office_settle_count": 21,
+          "actual_office_ratio": "约 100.0%（推算）",
+          "high_tech_count": 11,
+          "giant_count": 7,
+          "top500_count": 6,
+          "high_capital_ratio": "约 85.7%（推算）",
+          "mature_tenant_ratio": "约 90.5%（推算）",
+          "avg_rent_price": "-",
+          "property_costs": "-",
+          "yearbook_series": "-",
+          "yearbook_trend": "暂无年鉴轨迹",
+          "is_accelerating_outflow": false,
+          "risk_level": "健康活跃",
+          "highlights": [],
+          "highlight_text": "均衡备选载体"
+        },
+        {
+          "building": "西安软件园",
+          "city": "西安市",
+          "property_type": "产业园",
+          "prestige_tier": "S级·高密度科创/名企地标",
+          "total_enterprises": 1330,
+          "office_settle_count": 327,
+          "actual_office_ratio": "约 24.6%（推算）",
+          "high_tech_count": 96,
+          "giant_count": 69,
+          "top500_count": 6,
+          "high_capital_ratio": "约 39.9%（推算）",
+          "mature_tenant_ratio": "约 76.3%（推算）",
+          "avg_rent_price": "52.86元/m²⋅月",
+          "property_costs": "1.5元/㎡/月",
+          "yearbook_series": "2024年(+10) → 2025年(-6) → 2026年(-27)",
+          "yearbook_trend": "加速净流出（招商挖角/搬迁外溢窗口）",
+          "is_accelerating_outflow": true,
+          "risk_level": "空置/加速外流关注",
+          "highlights": [
+            "科创密度领先",
+            "载体体量最大",
+            "招商挖角/外溢窗口"
+          ],
+          "highlight_text": "科创密度领先 · 载体体量最大 · 企业净流出增加"
+        }
+      ],
+      "onsite_ecosystem_partners": [
+        {
+          "enterprise": "科锐尔人力资源服务(苏州)有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "苏州市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场外包/人力/IT交付服务商",
+          "office_address": "深圳市-龙岗区-冲之大道深圳华为坂田园区-F区F区",
+          "reg_address": "苏州工业园区星湖街328号创意产业园10-7F单元"
+        },
+        {
+          "enterprise": "外企德科数字技术有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "上海市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场外包/人力/IT交付服务商",
+          "office_address": "广东-深圳-龙岗区深圳华为坂田园区-F区",
+          "reg_address": "上海市黄浦区中山南路589号7层"
+        },
+        {
+          "enterprise": "欧艾斯设施管理服务(上海)有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "上海市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场设施/物业/后勤服务商",
+          "office_address": "深圳华为坂田园区-G区华为旗舰店",
+          "reg_address": "上海市杨浦区翔殷路1088号17楼"
+        },
+        {
+          "enterprise": "广州索迪斯管理服务有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "广州市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场设施/物业/后勤服务商",
+          "office_address": "深圳龙岗区深圳华为坂田园区G区-北门",
+          "reg_address": "广州市越秀区越华路112号31层04单元(仅限办公)"
+        },
+        {
+          "enterprise": "江苏润和软件股份有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "南京市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场外包/人力/IT交付服务商",
+          "office_address": "深圳龙岗区深圳华为坂田园区-D区2栋",
+          "reg_address": "南京市雨花台区软件大道168号"
+        },
+        {
+          "enterprise": "中软国际科技服务有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "西安市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场外包/人力/IT交付服务商",
+          "office_address": "深圳龙岗区深圳华为坂田园区-D区1",
+          "reg_address": "西安市高新区云水一路3639号中软国际西安科技园F1 座"
+        },
+        {
+          "enterprise": "武汉佰钧成技术有限责任公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "武汉市",
+          "source_type": "招聘信息",
+          "role_hint": "异地驻点生态伙伴/区域办事处",
+          "office_address": "深圳华为坂田园区-H区1",
+          "reg_address": "武汉东湖开发区关山一路华中曙光软件园二期研发楼"
+        },
+        {
+          "enterprise": "广州思信电子科技有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "广州市",
+          "source_type": "office",
+          "role_hint": "异地驻点生态伙伴/区域办事处",
+          "office_address": "深圳市龙岗区五和大道深圳华为坂田园区-D区",
+          "reg_address": "广州市黄埔区彩频路16号1栋412房"
+        },
+        {
+          "enterprise": "软通动力信息技术(集团)股份有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "北京市",
+          "source_type": "招聘信息",
+          "role_hint": "驻场外包/人力/IT交付服务商",
+          "office_address": "深圳龙岗区深圳华为坂田园区F区F1座111",
+          "reg_address": "北京市海淀区西北旺东路10号院东区16号楼5层502"
+        },
+        {
+          "enterprise": "聚思鸿信息技术服务(大连)有限公司",
+          "building": "深圳华为坂田园区",
+          "office_city": "深圳市",
+          "reg_city": "大连市",
+          "source_type": "招聘信息",
+          "role_hint": "异地驻点生态伙伴/区域办事处",
+          "office_address": "深圳-龙岗区深圳华为坂田园区F区-西门",
+          "reg_address": "辽宁省大连高新技术产业园区汇贤园6A-1号10号楼5层"
+        },
+        {
+          "enterprise": "上海隽壅精密工业设备有限公司",
+          "building": "西安软件园",
+          "office_city": "西安市",
+          "reg_city": "上海市",
+          "source_type": "招聘信息",
+          "role_hint": "异地驻点生态伙伴/区域办事处",
+          "office_address": "西安市科技二路68号西安软件园汉韵阁C301",
+          "reg_address": "浦东新区老港镇良欣路456号2幢475室"
+        },
+        {
+          "enterprise": "江西旺众企业服务有限公司",
+          "building": "西安软件园",
+          "office_city": "西安市",
+          "reg_city": "南昌市",
+          "source_type": "招聘信息",
+          "role_hint": "异地驻点生态伙伴/区域办事处",
+          "office_address": "陕西-西安-雁塔区西安软件园",
+          "reg_address": "江西省南昌市南昌县小蓝经济技术开发区小蓝中大道346号16栋南面二楼租赁003号教室"
+        }
+      ],
+      "expansion_and_relocation_leads": [
+        {
+          "signal_kind": "招聘先导新办公落点",
+          "target": "西安市",
+          "evidence": "检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张",
+          "commercial_action": "针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务",
+          "priority": "P1 重点跟进"
+        },
+        {
+          "signal_kind": "园区加速净流出外溢窗口",
+          "target": "西安软件园",
+          "evidence": "近 3 年迁移轨迹呈加速净流出（2024年(+10) → 2025年(-6) → 2026年(-27)），园区仍聚集 高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)",
+          "commercial_action": "周边产业园/写字楼招商与搬迁装修服务商可定向挖掘该园区外溢的高企与专精特新客群",
+          "priority": "P0 高价值招商窗"
+        }
+      ],
+      "offsite_and_shell_risk": {
+        "verdict": "多数已核查的办公网点登记在全资子公司名下",
+        "risk_level": "提示参考",
+        "note": "母体直属仅 3 处网点，但全资运营子公司穿透出 +267 处真实办公网点（另过滤 3 家投资或控股类子公司），主要办公网点登记在子公司名下。",
+        "reg_activity_note": "注册地核验常规",
+        "layout_pattern": "常规区域布局",
+        "active_province_count": 0,
+        "active_city_count": 0,
+        "active_district_count": 0,
+        "shells_filtered": 3
+      },
+      "scenario_playbooks": [
+        {
+          "scenario": "集团架构穿透与真实总部还原",
+          "audience": "大客户总监 / 集团战客团队",
+          "signal": "全资运营子公司补全 +267 处网点、净增 111 城 / 15 楼（核心：华为技术有限公司、深圳慧通商务有限公司）",
+          "action": "切勿仅按母体注册地制定拜访计划；建议直接围绕核心全资运营子公司总部及异地研发/制造基地分层配置区域战客经理。",
+          "tone": "accent"
+        },
+        {
+          "scenario": "B2B 同楼宇精准走访拓客",
+          "audience": "区域销售 / 线下 BD 团队",
+          "signal": "外部驻楼客源穿透 10 家：有招投标记录且未发现需复核司法事项的企业 6 家（江苏润和软件股份有限公司、广州索迪斯管理服务有限公司）、风险预警 2 家（已剔除自身及集团内部实体）",
+          "action": "可先联系有招投标记录的非关联企业。存在待核实司法事项的企业需逐项核对。",
+          "tone": "ok"
+        },
+        {
+          "scenario": "商办楼宇配套与入驻企业评估与招商挖角",
+          "audience": "产业园招商 / 商办经纪 / 企业选址",
+          "signal": "「西安软件园」定级 S级·高密度科创/名企地标（高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)）；近 3 年迁移趋势：企业净流出增加（2024年(+10) → 2025年(-6) → 2026年(-27)）",
+          "action": "若楼宇处于加速净流出窗口，周边竞争载体可立即定向触达园内高企与专精特新租户承接外溢；若持续净流入则适合作为标杆选址参考。",
+          "tone": "warn"
+        },
+        {
+          "scenario": "异地驻场外包与生态伙伴发现",
+          "audience": "生态合作 / 供应链 / 人力外包 BD",
+          "signal": "在目标园区内识别 12 家跨城驻场企业（如 科锐尔人力资源服务(苏州)有限公司(苏州市→深圳市)、外企德科数字技术有限公司(上海市→深圳市)），特征为注册地在外地但实际驻场于目标企业核心园区",
+          "action": "此类主体多为大客户常驻交付团队、人力外包或生态集成商，可作为切入大客户外围生态或挖掘园区配套服务的精准突破口。",
+          "tone": "accent"
+        },
+        {
+          "scenario": "扩租/迁址与 IT 行政先导商机",
+          "audience": "办公装修 / IT 集成 / 行政集采服务商",
+          "signal": "捕获 2 项空间扩张与搬迁先导线索（首项：招聘先导新办公落点 · 西安市）",
+          "action": "针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务",
+          "tone": "ok"
+        },
+        {
+          "scenario": "注册地址与实际办公地址核对",
+          "audience": "风控 / 信贷审批 / 采购准入",
+          "signal": "实体核验定级「多数已核查的办公网点登记在全资子公司名下」｜格局：常规区域布局｜注册地：注册地核验常规",
+          "action": "母体直属仅 3 处网点，但全资运营子公司穿透出 +267 处真实办公网点（另过滤 3 家投资或控股类子公司），主要办公网点登记在子公司名下。",
+          "tone": "navy"
+        }
+      ],
+      "tenant_probes": [
+        {
+          "name": "中软国际科技服务有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "高风险关注",
+          "risk_flags": "当前/近12月：近12月被执行(1)、近期开庭(6)、近12月裁判(2)、近12月公告(9) ｜ 历史(12月前)：历史被执行(4)、历史开庭(38)、历史裁判(48)、历史公告(3)",
+          "current_risk_flags": "近12月被执行(1)、近期开庭(6)、近12月裁判(2)、近12月公告(9)",
+          "historical_risk_flags": "历史被执行(4)、历史开庭(38)、历史裁判(48)、历史公告(3)",
+          "current_high_risk": true,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "高风险关注（存在当前存续或近12月实质红线风险）",
+          "bid_total": 893,
+          "sweep_priority": "需核实司法记录后再联系",
+          "is_high_risk": true
+        },
+        {
+          "name": "武汉佰钧成技术有限责任公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "高风险关注",
+          "risk_flags": "当前/近12月：近12月被执行(3)、近期开庭(16)、近12月裁判(6) ｜ 历史(12月前)：历史被执行(31)、历史开庭(33)、历史裁判(44)、历史公告(3)",
+          "current_risk_flags": "近12月被执行(3)、近期开庭(16)、近12月裁判(6)",
+          "historical_risk_flags": "历史被执行(31)、历史开庭(33)、历史裁判(44)、历史公告(3)",
+          "current_high_risk": true,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "高风险关注（存在当前存续或近12月实质红线风险）",
+          "bid_total": 50,
+          "sweep_priority": "需核实司法记录后再联系",
+          "is_high_risk": true
+        },
+        {
+          "name": "江苏润和软件股份有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "中度关注",
+          "risk_flags": "当前/近12月：近期开庭(2)、近12月公告(2) ｜ 历史(12月前)：历史开庭(45)、历史裁判(20)、历史公告(3)",
+          "current_risk_flags": "近期开庭(2)、近12月公告(2)",
+          "historical_risk_flags": "历史开庭(45)、历史裁判(20)、历史公告(3)",
+          "current_high_risk": false,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+          "bid_total": 726,
+          "sweep_priority": "有招投标记录的联系对象",
+          "is_high_risk": false
+        },
+        {
+          "name": "广州索迪斯管理服务有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "历史关注",
+          "risk_flags": "当前/近12月：近期开庭(1) ｜ 历史(12月前)：历史被执行(32)、历史开庭(31)、历史裁判(21)",
+          "current_risk_flags": "近期开庭(1)",
+          "historical_risk_flags": "历史被执行(32)、历史开庭(31)、历史裁判(21)",
+          "current_high_risk": false,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+          "bid_total": 27,
+          "sweep_priority": "当前清洁·含历史被执行（可正常跟进）",
+          "is_high_risk": false
+        },
+        {
+          "name": "科锐尔人力资源服务(苏州)有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "历史关注",
+          "risk_flags": "当前/近12月：近12月公告(2) ｜ 历史(12月前)：历史被执行(3)、历史开庭(18)、历史裁判(7)、历史公告(1)",
+          "current_risk_flags": "近12月公告(2)",
+          "historical_risk_flags": "历史被执行(3)、历史开庭(18)、历史裁判(7)、历史公告(1)",
+          "current_high_risk": false,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+          "bid_total": 27,
+          "sweep_priority": "当前清洁·含历史被执行（可正常跟进）",
+          "is_high_risk": false
+        },
+        {
+          "name": "深圳市海思半导体有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "低风险清洁",
+          "risk_flags": "当前清洁 ｜ 历史(12月前)：历史开庭(4)、历史裁判(1)",
+          "current_risk_flags": "近12月无新增",
+          "historical_risk_flags": "历史开庭(4)、历史裁判(1)",
+          "current_high_risk": false,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "当前清洁 · 仅存历史记录（近12月无新增实质风险，历史风险已过窗口或已移出）",
+          "bid_total": 24,
+          "sweep_priority": "有招投标记录的联系对象",
+          "is_high_risk": false
+        },
+        {
+          "name": "欧艾斯设施管理服务(上海)有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "历史关注",
+          "risk_flags": "当前/近12月：近期开庭(15)、近12月公告(2) ｜ 历史(12月前)：历史被执行(18)、历史开庭(33)、历史裁判(50)、历史公告(2)",
+          "current_risk_flags": "近期开庭(15)、近12月公告(2)",
+          "historical_risk_flags": "历史被执行(18)、历史开庭(33)、历史裁判(50)、历史公告(2)",
+          "current_high_risk": false,
+          "has_historical_risk": true,
+          "risk_dual_verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+          "bid_total": 18,
+          "sweep_priority": "当前清洁·含历史被执行（可正常跟进）",
+          "is_high_risk": false
+        },
+        {
+          "name": "深圳艺腾生态有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "低风险清洁",
+          "risk_flags": "已核查的公开司法资料中未发现相关事项",
+          "current_risk_flags": "近12月无新增",
+          "historical_risk_flags": "无历史涉诉",
+          "current_high_risk": false,
+          "has_historical_risk": false,
+          "risk_dual_verdict": "低风险清洁（当前及历史公开维度均未见异常或涉诉记录）",
+          "bid_total": 8,
+          "sweep_priority": "有招投标记录的联系对象",
+          "is_high_risk": false
+        },
+        {
+          "name": "外企德科数字技术有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "低风险清洁",
+          "risk_flags": "已核查的公开司法资料中未发现相关事项",
+          "current_risk_flags": "近12月无新增",
+          "historical_risk_flags": "无历史涉诉",
+          "current_high_risk": false,
+          "has_historical_risk": false,
+          "risk_dual_verdict": "低风险清洁（当前及历史公开维度均未见异常或涉诉记录）",
+          "bid_total": 0,
+          "sweep_priority": "常规拜访参考",
+          "is_high_risk": false
+        },
+        {
+          "name": "深圳华服商务有限公司",
+          "building": "深圳华为坂田园区",
+          "settle_class": "实际办公入驻",
+          "industry": "-",
+          "entity_relation": "外部潜在客源",
+          "is_group_affiliate": false,
+          "risk_score": "-",
+          "risk_level": "低风险清洁",
+          "risk_flags": "已核查的公开司法资料中未发现相关事项",
+          "current_risk_flags": "近12月无新增",
+          "historical_risk_flags": "无历史涉诉",
+          "current_high_risk": false,
+          "has_historical_risk": false,
+          "risk_dual_verdict": "低风险清洁（当前及历史公开维度均未见异常或涉诉记录）",
+          "bid_total": 0,
+          "sweep_priority": "常规拜访参考",
+          "is_high_risk": false
+        }
+      ],
+      "probe_errors": [],
+      "methodology": "基于清洗后数据执行楼宇配套与入驻企业（榜单名企/资本/成熟度/硬件）、近3年迁移轨迹、异地驻场生态伙伴挖掘、招聘先导新址与办公地址核对；全资子公司关联核查与驻楼风控/标讯核验均通过专项数据能力完成。",
+      "synthesized_conclusions": [
+        {
+          "severity": "高关注",
+          "confidence": "高置信(深度穿透核验)",
+          "score": 82.6,
+          "layer": "全资运营子公司空间穿透",
+          "headline": "穿透 4 家成熟全资运营子公司（命中 4 家），在母体直属 3 条网点之外补齐办公记录 +267 条、净新增城市 111 座、净新增楼宇 15 栋（主力实体：华为技术有限公司、深圳慧通商务有限公司）",
+          "evidence": "扫描对外投资 21 条，过滤投资或控股类子公司 3 家；主主体与全资子公司口径严格分层列示",
+          "action": "建议结合母体直属与全资运营基地双层地图规划大客户区域拜访，避免因仅查控股母体漏掉真实核心办公楼宇与全国网点。",
+          "summary_line": "【高关注｜高置信(深度穿透核验)】穿透 4 家成熟全资运营子公司（命中 4 家），在母体直属 3 条网点之外补齐办公记录 +267 条、净新增城市 111 座、净新增楼宇 15 栋（主力实体：华为技术有限公司、深圳慧通商务有限公司）；建议结合母体直属与全资运营基地双层地图规划大客户区域拜访，避免因仅查控股母体漏掉真实核心办公楼宇与全国网点。",
+          "rank": 1
+        },
+        {
+          "severity": "高关注",
+          "confidence": "高置信(全量统计)",
+          "score": 80.8,
+          "layer": "楼宇加速外流与高企招商窗口",
+          "headline": "「西安软件园」定级 S级·高密度科创/名企地标（聚集 高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)），但近 3 年呈加速净流出（2024年(+10) → 2025年(-6) → 2026年(-27)）",
+          "evidence": "硬件参考：均租 52.86元/m²⋅月 ｜ 物业费 1.5元/㎡/月 ｜ 楼层 地上 12 / 地下 1 / 共 13 ｜ 车位 共 316 ｜ 商圈 丈八北路；高资本租户占比 约 39.9%（推算）、成熟租户占比 约 76.3%（推算）",
+          "action": "建议联系企业前，先核实迁出名单及办公场地、装修和搬迁需求。",
+          "summary_line": "【高关注｜高置信(全量统计)】「西安软件园」定级 S级·高密度科创/名企地标（聚集 高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)），但近 3 年呈加速净流出（2024年(+10) → 2025年(-6) → 2026年(-27)）；建议周边产业园招商、商办经纪与搬迁/IT集成服务商可立即定向挖掘该园区外溢的高企与专精特新客群。",
+          "rank": 2
+        },
+        {
+          "severity": "中关注",
+          "confidence": "高置信(多维交叉核验)",
+          "score": 66.0,
+          "layer": "驻楼企业风控与标讯核查",
+          "headline": "穿透 10 家同楼驻楼企业：外部客源中检出司法风险预警 2 家、有招投标记录且未发现需复核司法事项的企业 6 家",
+          "evidence": "交叉核验外部驻楼企业司法风险与招采记录，并结合股权关系隔离集团全资/控股实体",
+          "action": "建议优先拜访同楼层招采活跃且无需复核的司法记录的外部企业，同步过滤风险预警与集团内部自用实体。",
+          "summary_line": "【中关注｜高置信(多维交叉核验)】穿透 10 家同楼驻楼企业：外部客源中检出司法风险预警 2 家、无红线高潜标讯客源 6 家；建议优先拜访同楼层招采活跃且无司法红线的外部企业，同步过滤风险预警与集团内部自用实体。",
+          "rank": 3
+        },
+        {
+          "severity": "中关注",
+          "confidence": "中置信(多源交叉)",
+          "score": 55.4,
+          "layer": "招聘先导新办公落点商机",
+          "headline": "捕获招聘先导新落点（西安市）：检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张",
+          "evidence": "招聘信息披露的新办公楼宇往往领先工商登记变更 6–12 个月",
+          "action": "建议针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务。",
+          "summary_line": "【中关注｜中置信(多源交叉)】捕获招聘先导新落点（西安市）：检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张；建议针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务。",
+          "rank": 4
+        },
+        {
+          "severity": "核心发现",
+          "confidence": "高置信(多维交叉核验)",
+          "score": 51.0,
+          "layer": "园区异地驻场外包与生态伙伴",
+          "headline": "在目标园区内识别 12 家跨城驻场企业（首家：科锐尔人力资源服务(苏州)有限公司，注册于 苏州市 实际驻场于 深圳市·深圳华为坂田园区，属性：驻场外包/人力/IT交付服务商）",
+          "evidence": "通过比对驻楼企业工商注册城市与实际驻场园区城市自动甄别",
+          "action": "建议优先评估其与目标企业的驻场交付/人力外包关联，作为切入大客户生态合作或园区配套服务的突破口。",
+          "summary_line": "【核心发现｜高置信(多维交叉核验)】在目标园区内识别 12 家跨城驻场企业（首家：科锐尔人力资源服务(苏州)有限公司，注册于 苏州市 实际驻场于 深圳市·深圳华为坂田园区，属性：驻场外包/人力/IT交付服务商）；建议优先评估其与目标企业的驻场交付/人力外包关联，作为切入大客户生态合作或园区配套服务的突破口。",
+          "rank": 5
+        },
+        {
+          "severity": "中关注",
+          "confidence": "样本观察(样本3条)",
+          "score": 47.5,
+          "layer": "楼宇空置与存续健康预警",
+          "headline": "检出 1 栋载体存在经营异常、存续或迁移情况需复核（首项：「西安软件园」定级 企业净流出增加）",
+          "evidence": "实际办公占比 约 24.6%（推算）；异常经营 151 家；实际办公存续率约 39.8%（推算）；2026 年迁入 20 / 迁出 47 / 灭失 0（净流出 27） ｜ 近3年：2024年(+10) → 2025年(-6) → 2026年(-27)",
+          "action": "建议核查楼宇空置率、租户结构与周边竞争载体分流趋势，招商侧可定向触达外溢客群，选址侧需核验物业运营稳定性。",
+          "summary_line": "【中关注｜样本观察(样本3条)】检出 1 栋载体存在空置/异常或净流出关注（首项：「西安软件园」定级 空置/加速外流关注）；建议核查楼宇空置率、租户结构与周边竞争载体分流趋势，招商侧可定向触达外溢客群，选址侧需核验物业运营稳定性。",
+          "rank": 6
+        }
+      ]
+    }
+  },
+  "representative_records": [
+    {
+      "办公地址": "深圳市龙岗区坂田华为基地B区1号楼",
+      "所在楼宇": "-",
+      "入驻方式": "工商注册入驻",
+      "地址来源": "工商登记"
+    },
+    {
+      "办公地址": "深圳市龙岗区珠三角环线高速深圳华为坂田园区-B区",
+      "所在楼宇": "深圳华为坂田园区",
+      "入驻方式": "办公地址入驻",
+      "地址来源": "办公地址"
+    },
+    {
+      "办公地址": "西安雁塔区西安软件园V10",
+      "所在楼宇": "西安软件园",
+      "入驻方式": "办公地址入驻",
+      "地址来源": "招聘信息"
+    }
+  ],
+  "insights": [
+    {
+      "feature": "[高关注] 全资运营子公司空间穿透",
+      "evidence": "扫描对外投资 21 条，过滤投资或控股类子公司 3 家；主主体与全资子公司口径严格分层列示（深度穿透核验）。",
+      "interpretation": "穿透 4 家成熟全资运营子公司（命中 4 家），在母体直属 3 条网点之外补齐办公记录 +267 条、净新增城市 111 座、净新增楼宇 15 栋（主力实体：华为技术有限公司、深圳慧通商务有限公司）；建议结合母体直属与全资运营基地双层地图规划大客户区域拜访，避免因仅查控股母体漏掉真实核心办公楼宇与全国网点。"
+    },
+    {
+      "feature": "[高关注] 楼宇加速外流与高企招商窗口",
+      "evidence": "硬件参考：均租 52.86元/m²⋅月 ｜ 物业费 1.5元/㎡/月 ｜ 楼层 地上 12 / 地下 1 / 共 13 ｜ 车位 共 316 ｜ 商圈 丈八北路；高资本租户占比 约 39.9%（推算）、成熟租户占比 约 76.3%（推算）（全量统计）。",
+      "interpretation": "「西安软件园」定级 S级·高密度科创/名企地标（聚集 高新企业(76办公/96注册)、专精特新小巨人(10办公/3注册)、专精特新中小企业(37办公/21注册)、瞪羚(22办公/13注册)、500强企业(2家)、中国新经济企业500强(6家)），但近 3 年呈加速净流出（2024年(+10) → 2025年(-6) → 2026年(-27)）；建议联系企业前，先核实迁出名单及办公场地、装修和搬迁需求。"
+    },
+    {
+      "feature": "[中关注] 驻楼企业风控与标讯核查",
+      "evidence": "交叉核验外部驻楼企业司法风险与招采记录，并结合股权关系隔离集团全资/控股实体（多维交叉核验）。",
+      "interpretation": "穿透 10 家同楼驻楼企业：外部客源中检出司法风险预警 2 家、有招投标记录且未发现需复核司法事项的企业 6 家；建议优先拜访同楼层招采活跃且无需复核的司法记录的外部企业，同步过滤风险预警与集团内部自用实体。"
+    },
+    {
+      "feature": "[中关注] 招聘先导新办公落点商机",
+      "evidence": "招聘信息披露的新办公楼宇往往领先工商登记变更 6–12 个月（多源交叉）。",
+      "interpretation": "捕获招聘先导新落点（西安市）：检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张；建议针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务。"
+    },
+    {
+      "feature": "[核心发现] 园区异地驻场外包与生态伙伴",
+      "evidence": "通过比对驻楼企业工商注册城市与实际驻场园区城市自动甄别（多维交叉核验）。",
+      "interpretation": "在目标园区内识别 12 家跨城驻场企业（首家：科锐尔人力资源服务(苏州)有限公司，注册于 苏州市 实际驻场于 深圳市·深圳华为坂田园区，属性：驻场外包/人力/IT交付服务商）；建议优先评估其与目标企业的驻场交付/人力外包关联，作为切入大客户生态合作或园区配套服务的突破口。"
+    },
+    {
+      "feature": "省份分布集中度",
+      "evidence": "“广东省”办公地址占比约 67%，覆盖 2 个省份，前 3 省合计 100%（CR3）。",
+      "interpretation": "省份集中度反映企业区域战略重心：集中在少数省份意味着深耕核心市场，分散布局则利于全国拓展。省份数量越多，企业的区域辐射能力越强。"
+    }
+  ],
+  "data_source": {
+    "mcp_server": "building-mcp-server",
+    "products": [
+      {
+        "name": "企业模糊查询",
+        "product_id": "675cea1f0e009a9ea37edaa1"
+      },
+      {
+        "name": "企业办公地址详情",
+        "product_id": "6786528b1677add9f934358f"
+      },
+      {
+        "name": "企业办公地址统计",
+        "product_id": "6786528b1677add9f934359d"
+      },
+      {
+        "name": "楼宇基础信息",
+        "product_id": "6786528b1677add9f93435b4"
+      },
+      {
+        "name": "楼宇入驻类型统计",
+        "product_id": "6786528b1677add9f93435ab"
+      },
+      {
+        "name": "楼宇入驻分布统计",
+        "product_id": "6786528b1677add9f93435a4"
+      },
+      {
+        "name": "楼宇入驻企业明细",
+        "product_id": "6786528b1677add9f9343582"
+      },
+      {
+        "name": "楼宇电子围栏",
+        "product_id": "6786528b1677add9f93435ea"
+      },
+      {
+        "name": "楼宇企业迁移年鉴",
+        "product_id": "6786528b1677add9f93435d2"
+      },
+      {
+        "name": "企业诉讼风险概况",
+        "product_id": "66bb1aa834d3cd3e43928163"
+      }
+    ],
+    "generated_at": "2026-12-09T00:57:55+08:00",
+    "dry_run": false,
+    "tool_errors": [],
+    "blocked_reason": null,
+    "quality_report": {
+      "total_sections": 7,
+      "populated_sections": 7,
+      "empty_sections": 0,
+      "coverage_pct": 100,
+      "section_coverage_pct": 100,
+      "detail_coverage": [
+        {
+          "scope": "办公地址明细",
+          "fetched": 3,
+          "total": 3,
+          "pct": 100.0,
+          "status": "complete"
+        },
+        {
+          "scope": "驻楼明细(深圳华为坂田园区)",
+          "fetched": 21,
+          "total": 21,
+          "pct": 100.0,
+          "status": "complete"
+        },
+        {
+          "scope": "驻楼明细(西安软件园)",
+          "fetched": 60,
+          "total": 553,
+          "pct": 10.85,
+          "status": "partial"
+        }
+      ],
+      "field_completeness": {
+        "basis": "代表记录",
+        "filled": 11,
+        "slots": 12,
+        "pct": 91.67
+      },
+      "scope_note": "章节覆盖 7/7 · 明细采集 驻楼明细(西安软件园) 60/553，按样本解读 · 代表记录字段完整率约 91.67%（11/12）"
+    },
+    "content_revision": {
+      "mode": "offline_source_preserving",
+      "source_sha256": null,
+      "original_generated_at": "2026-12-09T00:57:55+08:00",
+      "reviewed_at": "2026-12-09T00:57:55+08:00",
+      "scope": "区分筛选明细与全国统计口径；重算样本占比文案；未新增查询、未改写原始记录"
+    },
+    "pagination": {
+      "办公地址明细": {
+        "sample_size": null,
+        "page_size": 10,
+        "max_pages": 6,
+        "call_budget": 6,
+        "estimated_calls": 1,
+        "collection_mode": "coverage",
+        "upstream_total": 3,
+        "latest_total": 3,
+        "total_pages": 1,
+        "pages_fetched": 1,
+        "pages_succeeded": 1,
+        "rows_fetched": 3,
+        "rows_accepted": 3,
+        "rows_scanned": 3,
+        "sample_count": 3,
+        "remaining_rows": 0,
+        "unfetched_rows": 0,
+        "remaining_pages": 0,
+        "source_exhausted": true,
+        "stop_reason": "total_exhausted",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "驻楼明细(深圳华为坂田园区)": {
+        "sample_size": null,
+        "page_size": 10,
+        "max_pages": 6,
+        "call_budget": 6,
+        "estimated_calls": 3,
+        "collection_mode": "coverage",
+        "upstream_total": 21,
+        "latest_total": 21,
+        "total_pages": 3,
+        "pages_fetched": 3,
+        "pages_succeeded": 3,
+        "rows_fetched": 21,
+        "rows_accepted": 21,
+        "rows_scanned": 21,
+        "sample_count": 21,
+        "remaining_rows": 0,
+        "unfetched_rows": 0,
+        "remaining_pages": 0,
+        "source_exhausted": true,
+        "stop_reason": "total_exhausted",
+        "failed_page": null,
+        "repeated_from_page": null
+      },
+      "驻楼明细(西安软件园)": {
+        "sample_size": null,
+        "page_size": 10,
+        "max_pages": 6,
+        "call_budget": 6,
+        "estimated_calls": 6,
+        "collection_mode": "coverage",
+        "upstream_total": 553,
+        "latest_total": 553,
+        "total_pages": 56,
+        "pages_fetched": 6,
+        "pages_succeeded": 6,
+        "rows_fetched": 60,
+        "rows_accepted": 60,
+        "rows_scanned": 60,
+        "sample_count": 60,
+        "remaining_rows": 493,
+        "unfetched_rows": 493,
+        "remaining_pages": 50,
+        "source_exhausted": false,
+        "stop_reason": "max_pages",
+        "failed_page": null,
+        "repeated_from_page": null
+      }
+    },
+    "data_hygiene": {
+      "raw_records": 88,
+      "dedup_removed": 0,
+      "clean_records": 88,
+      "anomaly_count": 0,
+      "anomalies": [],
+      "datasets": [
+        {
+          "dataset": "办公地址明细",
+          "raw_count": 3,
+          "dedup_removed": 0,
+          "clean_count": 3,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "办公城市统计",
+          "raw_count": 0,
+          "dedup_removed": 0,
+          "clean_count": 0,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "楼宇查询明细",
+          "raw_count": 2,
+          "dedup_removed": 0,
+          "clean_count": 2,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "园区走访目标楼宇",
+          "raw_count": 2,
+          "dedup_removed": 0,
+          "clean_count": 2,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "驻楼名录(深圳华为坂田园区)",
+          "raw_count": 21,
+          "dedup_removed": 0,
+          "clean_count": 21,
+          "anomaly_count": 0,
+          "anomalies": []
+        },
+        {
+          "dataset": "驻楼名录(西安软件园)",
+          "raw_count": 60,
+          "dedup_removed": 0,
+          "clean_count": 60,
+          "anomaly_count": 0,
+          "anomalies": []
+        }
+      ],
+      "summary_text": "核查楼宇/地址原始明细 88 条，清洗后有效 88 条。",
+      "findings_and_actions": [
+        {
+          "问题类型": "全资子公司投资或控股类子公司主体过滤",
+          "发现情况": "在对外投资清单中检出 3 家投资、基金、合伙或控股类全资壳主体，无实体办公网点特征。",
+          "处理方式": "已自动过滤壳主体，优先按成熟度（成立 ≥ 2 年）与注册资本选取 4 家全资运营实体执行空间网点穿透。"
+        }
+      ]
+    },
+    "relocation_status": "empty",
+    "enabled_modules": {
+      "analysis_mode": "enterprise",
+      "deep_probe_enabled": true,
+      "sweep_enabled": true,
+      "affiliate_expand_enabled": true
+    },
+    "call_usage": {
+      "executed_requests": 25,
+      "reused_requests": 0,
+      "scope": "current_report_only"
+    }
+  },
+  "risk_dual_track": {
+    "cutoff_date": "2025-12-09",
+    "months": 12,
+    "verdict": "中度关注（存在近12月一般涉诉/公告动态，需核验进展）",
+    "current_count": 3,
+    "historical_count": 4,
+    "current_items": [
+      {
+        "category": "裁判文书（近12月）",
+        "count": 1,
+        "latest_date": "2026-11-03",
+        "label": "近12月新增裁判文书 1 份（最新 2026-11-03）",
+        "severity": "medium"
+      },
+      {
+        "category": "法院公告（近12月）",
+        "count": 1,
+        "latest_date": "2026-09-28",
+        "label": "近12月新增法院公告 1 条（最新 2026-09-28）",
+        "severity": "medium"
+      },
+      {
+        "category": "开庭公告（当年/近期）",
+        "count": 3,
+        "label": "近期/当年案号开庭公告 3 条（累计总披露 67 条）",
+        "severity": "medium"
+      }
+    ],
+    "historical_items": [
+      {
+        "category": "历史被执行人",
+        "count": 7,
+        "latest_date": "2021-01-20",
+        "label": "12个月前历史被执行 7 条（历史最新 2021-01-20）"
+      },
+      {
+        "category": "历史裁判文书",
+        "count": 34,
+        "latest_date": "2024-05-18",
+        "label": "12个月前历史裁判文书 34 份（历史最新 2024-05-18）"
+      },
+      {
+        "category": "历史法院公告",
+        "count": 34,
+        "latest_date": "2025-07-03",
+        "label": "12个月前历史法院公告 34 条"
+      },
+      {
+        "category": "历史开庭公告",
+        "count": 44,
+        "label": "历史年份开庭公告 44 条（按案号年份归类）"
+      }
+    ],
+    "dimensions": {
+      "enforcement": {
+        "total": 7,
+        "current": 0,
+        "historical": 7,
+        "latest_current": "",
+        "latest_historical": "2021-01-20"
+      },
+      "judgments": {
+        "total": 35,
+        "current": 1,
+        "historical": 34,
+        "latest_current": "2026-11-03",
+        "latest_historical": "2024-05-18"
+      },
+      "court_hearings": {
+        "total": 67,
+        "current": 3,
+        "historical": 44,
+        "by_case_year": true
+      }
+    },
+    "scope_label": "目标企业主体（华为投资控股有限公司）"
+  },
+  "schema_version": "v2",
+  "deliverables": [
+    {
+      "kind": "hud_html",
+      "title": "办公网点与园区走访看板",
+      "path": "办公网点与园区走访看板_华为投资控股有限公司.html"
+    },
+    {
+      "kind": "docx",
+      "title": "办公网点与园区布局专报",
+      "path": "办公网点与园区布局专报_华为投资控股有限公司.docx"
+    },
+    {
+      "kind": "xlsx",
+      "title": "客户走访与写字楼驻楼名录",
+      "path": "客户走访与写字楼驻楼名录_华为投资控股有限公司.xlsx"
+    },
+    {
+      "kind": "data_json",
+      "title": "结构化分析数据包",
+      "path": "data.json"
+    }
+  ],
+  "data_insights": [
+    {
+      "topic": "地址核验",
+      "evidence": "查到 3 处办公地址，可确认涉及 2 栋楼宇",
+      "conclusion": "办公地址与楼宇并非一一对应，安排走访前应按楼栋及门牌去重并核实实际使用单位",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "查到 3 处办公地址，可确认涉及 2 栋楼宇。办公地址与楼宇并非一一对应，安排走访前应按楼栋及门牌去重并核实实际使用单位。",
+      "index": "01",
+      "scope_note": "章节覆盖 7/7 · 明细采集 驻楼明细(西安软件园) 60/553，按样本解读 · 代表记录字段完整率约 91.67%（11/12）"
+    },
+    {
+      "topic": "全资运营子公司空间穿透",
+      "tag": "样本观察",
+      "tone": "info",
+      "evidence": "扫描对外投资 21 条，过滤投资或控股类子公司 3 家；主主体与全资子公司口径严格分层列示（深度穿透核验）；穿透 4 家成熟全资运营子公司（命中 4 家），在母体直属 3 条网点之外补齐办公记录 +267 条、净新增城市 111 座、净新增楼宇 15 栋（主力实体：华为技术有限公司、深圳慧通商务有限公司）。",
+      "conclusion": "建议结合母体直属与全资运营基地双层地图规划大客户区域拜访，避免因仅查控股母体漏掉真实核心办公楼宇与全国网点。",
+      "index": "02",
+      "sentence": "扫描对外投资 21 条，过滤投资或控股类子公司 3 家；主主体与全资子公司口径严格分层列示（深度穿透核验）；穿透 4 家成熟全资运营子公司（命中 4 家），在母体直属 3 条网点之外补齐办公记录 +267 条、净新增城市 111 座、净新增楼宇 15 栋（主力实体：华为技术有限公司、深圳慧通商务有限公司）。建议结合母体直属与全资运营基地双层地图规划大客户区域拜访，避免因仅查控股母体漏掉真实核心办公楼宇与全国网点。"
+    },
+    {
+      "topic": "楼宇加速外流与高企招商窗口",
+      "tag": "业务线索",
+      "tone": "opportunity",
+      "evidence": "硬件参考：均租 52.86元/m²⋅月，物业费 1.5元/㎡/月，楼层 地上 12 / 地下 1 / 共 13，车位 共 316，商圈 丈八北路；高资本租户占比 约 39.9%（推算）、成熟租户占比 约 76.3%（推算）（全量统计）。",
+      "conclusion": "建议联系企业前，先核实迁出名单及办公场地、装修和搬迁需求。",
+      "index": "03",
+      "sentence": "硬件参考：均租 52.86元/m²⋅月，物业费 1.5元/㎡/月，楼层 地上 12 / 地下 1 / 共 13，车位 共 316，商圈 丈八北路；高资本租户占比 约 39.9%（推算）、成熟租户占比 约 76.3%（推算）（全量统计）。建议联系企业前，先核实迁出名单及办公场地、装修和搬迁需求。"
+    },
+    {
+      "topic": "驻楼企业风控与标讯核查",
+      "tag": "需核查",
+      "tone": "warn",
+      "evidence": "穿透 10 家同楼驻楼企业：外部客源中检出司法风险预警 2 家、有招投标记录且未发现需复核司法事项的企业 6 家。",
+      "conclusion": "建议优先拜访同楼层招采活跃且无需复核的司法记录的外部企业，同步过滤风险预警与集团内部自用实体。",
+      "index": "04",
+      "sentence": "穿透 10 家同楼驻楼企业：外部客源中检出司法风险预警 2 家、有招投标记录且未发现需复核司法事项的企业 6 家。建议优先拜访同楼层招采活跃且无需复核的司法记录的外部企业，同步过滤风险预警与集团内部自用实体。"
+    },
+    {
+      "topic": "招聘先导新办公落点商机",
+      "tag": "业务线索",
+      "tone": "opportunity",
+      "evidence": "招聘信息披露的新办公楼宇往往领先工商登记变更 6–12 个月（多源交叉）；捕获招聘先导新落点（西安市）：检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张。",
+      "conclusion": "建议针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务。",
+      "index": "05",
+      "sentence": "招聘信息披露的新办公楼宇往往领先工商登记变更 6–12 个月（多源交叉）；捕获招聘先导新落点（西安市）：检出 1 处经招聘信息捕获的实际办公点（含 西安软件园），通常早于工商变更 6–12 个月反映新设研发/销售团队扩张。建议针对招聘活跃新落点切入办公设备采购、IT运维、团建/行政福利或扩租增容服务。"
+    },
+    {
+      "topic": "园区异地驻场外包与生态伙伴",
+      "tag": "业务线索",
+      "tone": "opportunity",
+      "evidence": "通过比对驻楼企业工商注册城市与实际驻场园区城市自动甄别（多维交叉核验）；在目标园区内识别 12 家跨城驻场企业（首家：科锐尔人力资源服务(苏州)有限公司，注册于 苏州市 实际驻场于 深圳市·深圳华为坂田园区，属性：驻场外包/人力/IT交付服务商）。",
+      "conclusion": "建议优先评估其与目标企业的驻场交付/人力外包关联，作为切入大客户生态合作或园区配套服务的突破口。",
+      "index": "06",
+      "sentence": "通过比对驻楼企业工商注册城市与实际驻场园区城市自动甄别（多维交叉核验）；在目标园区内识别 12 家跨城驻场企业（首家：科锐尔人力资源服务(苏州)有限公司，注册于 苏州市 实际驻场于 深圳市·深圳华为坂田园区，属性：驻场外包/人力/IT交付服务商）。建议优先评估其与目标企业的驻场交付/人力外包关联，作为切入大客户生态合作或园区配套服务的突破口。"
+    }
+  ],
+  "decision_evidence": [
+    {
+      "topic": "地址核验",
+      "evidence": "查到 3 处办公地址，可确认涉及 2 栋楼宇",
+      "conclusion": "办公地址与楼宇并非一一对应，安排走访前应按楼栋及门牌去重并核实实际使用单位",
+      "tag": "核查重点",
+      "tone": "info",
+      "sentence": "查到 3 处办公地址，可确认涉及 2 栋楼宇。办公地址与楼宇并非一一对应，安排走访前应按楼栋及门牌去重并核实实际使用单位。"
+    }
+  ]
+}

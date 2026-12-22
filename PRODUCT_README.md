@@ -88,6 +88,16 @@
 | 多楼宇横向选址对比 | HTML 交互看板 + Word 专报 + JSON 数据 | 多园区租金物业、科创密度、实驻占比与企业净流向对照 |
 | 区域载体筛选 | HTML 交互看板 + Word 专报 + Excel 台账 + JSON 数据 | 区域载体分级筛选、区县集聚格局、标杆园区体检与驻楼客源 |
 
+**快速查看示例交付物**（更多说明见 [示例总览](examples/README.md)）：
+
+| 示例场景 | 快速查看 |
+| --- | --- |
+| 西安软件园 vs 深圳湾科技生态园-二区 · 多楼宇/园区横向对标与选址模式 | [HTML](examples/building_compare_xian_sz/楼宇资产与园区走访看板_西安软件园_vs_深圳湾科技生态园-二区.html) · [Word](examples/building_compare_xian_sz/多楼宇横向对标与选址专报_西安软件园_vs_深圳湾科技生态园-二区.docx) · [JSON](examples/building_compare_xian_sz/data.json) · [说明](examples/building_compare_xian_sz/README.md) |
+| 华为技术有限公司 · 全国异地办公与跨省扩张足迹分析 | [HTML](examples/building_footprint_huawei/全国异地办公与跨省扩张看板_华为技术有限公司.html) · [Word](examples/building_footprint_huawei/全国异地办公与跨省扩张专报_华为技术有限公司.docx) · [JSON](examples/building_footprint_huawei/data.json) · [说明](examples/building_footprint_huawei/README.md) |
+| 华为投资控股有限公司 楼宇大数据报告 | [HTML](examples/building_huawei_holding/办公网点与园区走访看板_华为投资控股有限公司.html) · [Word](examples/building_huawei_holding/办公网点与园区布局专报_华为投资控股有限公司.docx) · [Excel](examples/building_huawei_holding/客户走访与写字楼驻楼名录_华为投资控股有限公司.xlsx) · [JSON](examples/building_huawei_holding/data.json) · [说明](examples/building_huawei_holding/README.md) |
+| 深圳湾科技生态园-二区 · 单楼宇/园区深度体检与走访模式 | [HTML](examples/building_park_sz_bay/楼宇资产与园区走访看板_深圳湾科技生态园-二区.html) · [Word](examples/building_park_sz_bay/单楼宇深度体检与走访专报_深圳湾科技生态园-二区.docx) · [Excel](examples/building_park_sz_bay/楼宇资产与园区走访台账_深圳湾科技生态园-二区.xlsx) · [JSON](examples/building_park_sz_bay/data.json) · [说明](examples/building_park_sz_bay/README.md) |
+| 陕西省,西安市·产业园筛选 · 区域/商圈载体筛选与扫描模式 | [HTML](examples/building_region_xian_parks/楼宇资产与园区走访看板_陕西省,西安市·产业园筛选.html) · [Word](examples/building_region_xian_parks/区域载体筛选与园区评估专报_陕西省,西安市·产业园筛选.docx) · [Excel](examples/building_region_xian_parks/楼宇资产与园区走访台账_陕西省,西安市·产业园筛选.xlsx) · [JSON](examples/building_region_xian_parks/data.json) · [说明](examples/building_region_xian_parks/README.md) |
+
 ## 💡 使用数据时，请留意
 
 - **区分实际办公与注册挂靠。** 园区累计入驻数包含仅作工商注册的地址，实际办公数更能反映真实人气与现场可拜访规模；仅有注册地址的企业需实地核实是否入驻。
