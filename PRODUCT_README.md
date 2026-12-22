@@ -28,35 +28,35 @@
 
 复制最接近的问法，换成您的信息即可。点击文件名查看成品，或浏览[全部示例](examples/README.md)。
 
-### 分配区域客户经理，哪些城市已有团队活动的迹象？
+### 场景一：分配区域客户经理，哪些城市已有团队活动的迹象？
 
 > 我们要给华为技术有限公司安排异地客户拜访。哪些省市既有办公网点，又有在营子公司或中标记录？只有招聘线索的地方请单列。
 
 **您会得到**：全国办公分布图和多种记录相互印证的省市清单。能区分已有办公地址的城市与尚需核实的新地点。  
 **交付文件**：[HTML 交互看板](examples/building_footprint_huawei/全国异地办公与跨省扩张看板_华为技术有限公司.html) · [Word 专报](examples/building_footprint_huawei/全国异地办公与跨省扩张专报_华为技术有限公司.docx) · [JSON 数据](examples/building_footprint_huawei/data.json) ｜ [全国异地扩张足迹 · 示例说明](examples/building_footprint_huawei/README.md)
 
-### 只知道集团注册地址，实际该去哪里拜访？
+### 场景二：只知道集团注册地址，实际该去哪里拜访？
 
 > 我拿到的是华为投资控股有限公司的注册地址。请分开查母公司和主要全资运营子公司的办公地点，看看同一栋楼还有哪些企业可以顺路拜访。
 
 **您会得到**：按主体区分的办公地址和同楼企业名录，可按楼栋安排走访，并在出发前向对方核实实际办公地点。  
 **交付文件**：[HTML 交互看板](examples/building_huawei_holding/办公网点与园区走访看板_华为投资控股有限公司.html) · [Word 专报](examples/building_huawei_holding/办公网点与园区布局专报_华为投资控股有限公司.docx) · [Excel 台账](examples/building_huawei_holding/客户走访与写字楼驻楼名录_华为投资控股有限公司.xlsx) · [JSON 数据](examples/building_huawei_holding/data.json) ｜ [企业办公网点穿透 · 示例说明](examples/building_huawei_holding/README.md)
 
-### 进园区做招商或拓客，哪些租户值得约访？
+### 场景三：进园区做招商或拓客，哪些租户值得约访？
 
 > 帮我看深圳湾科技生态园-二区近三年迁入、迁出了多少企业。园内有哪些高新技术企业和专精特新企业？重点租户最近有采购活动吗？
 
 **您会得到**：园区设施、企业迁移变化和租户构成，以及可筛选的走访名单。累计入驻数与本次查到的驻楼企业分开呈现。  
 **交付文件**：[HTML 交互看板](examples/building_park_sz_bay/楼宇资产与园区走访看板_深圳湾科技生态园-二区.html) · [Word 专报](examples/building_park_sz_bay/单楼宇深度体检与走访专报_深圳湾科技生态园-二区.docx) · [Excel 台账](examples/building_park_sz_bay/楼宇资产与园区走访台账_深圳湾科技生态园-二区.xlsx) · [JSON 数据](examples/building_park_sz_bay/data.json) ｜ [单楼宇 / 产业园体检 · 示例说明](examples/building_park_sz_bay/README.md)
 
-### 两个备选园区，哪一个更值得先去看？
+### 场景四：两个备选园区，哪一个更值得先去看？
 
 > 我们想把办公室设在科技客户附近。对比西安软件园和深圳湾科技生态园-二区的参考租金、物业费、实际办公企业和近三年净迁入情况。
 
 **您会得到**：两地成本、科创企业集中程度与租户流动的并排对照，便于选出实地考察对象，再向物业确认空置面积和报价。  
 **交付文件**：[HTML 交互看板](examples/building_compare_xian_sz/楼宇资产与园区走访看板_西安软件园_vs_深圳湾科技生态园-二区.html) · [Word 专报](examples/building_compare_xian_sz/多楼宇横向对标与选址专报_西安软件园_vs_深圳湾科技生态园-二区.docx) · [JSON 数据](examples/building_compare_xian_sz/data.json) ｜ [多楼宇横向选址对比 · 示例说明](examples/building_compare_xian_sz/README.md)
 
-### 刚进入一座城市，不知道该从哪些园区开始？
+### 场景五：刚进入一座城市，不知道该从哪些园区开始？
 
 > 我们准备在西安走访产业园。按区县找出企业集中的园区，再挑几个重点园区，看看里面有哪些科技企业。
 
