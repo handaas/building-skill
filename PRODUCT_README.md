@@ -22,15 +22,46 @@
 
 查企业时，建议优先输入核心运营主体全称（如仅查集团控股母公司，系统也会尝试穿透主要全资运营子公司补齐异地基地）。查楼宇或园区时，直接写园区全称，或指定城市加物业类型（如“西安市产业园”）。
 
-## 🧭 五个方向，按业务问题选用
+## 🧭 使用场景：怎么提问，能得到什么
 
-| 您想知道 | 可以查看 | 适合用在 |
-| --- | --- | --- |
-| 🗺️ 大客户在全国哪些省市有真实团队？ | 异地活跃省市区县、固定网点、在营子公司与中标三轨联动 | 制定大客户分省覆盖策略与区域拜访计划 |
-| 🏢 集团控股母体背后真正办公在哪？ | 母体直属网点与全资运营子公司基地分层清单、实驻与挂靠区分 | 避免漏掉运营实体的核心写字楼与研发基地 |
-| 📊 这座产业园是在扩张还是在流失租户？ | 累计入驻、实际办公占比、近三年迁入迁出净流向与异常经营数 | 企业选址避坑、存量租约评估与续租谈判 |
-| 🏆 园区里有多少高企与专精特新？ | 高企、小巨人、瞪羚、独角兽、500 强数量及主力行业集中度 | 招商团队锁定高价值客群与园区等级对标 |
-| 🤝 同一栋楼或同区域有哪些可拜访客户？ | 去重后的驻楼走访名录、跨城驻场企业、司法红线排查与标讯活跃度 | B2B 扫楼拓客、商办经纪与周边园区定向招商 |
+手上有企业名，可以找办公点；有楼宇名，可以查租户。还没圈定地点，先给出城市和物业类型，再从候选园区中选几处比较。
+
+复制最接近的问法，换成您的信息即可。点击文件名查看成品，或浏览[全部示例](examples/README.md)。
+
+### 分配区域客户经理，哪些城市已有团队活动的迹象？
+
+> 我们要给华为技术有限公司安排异地客户拜访。哪些省市既有办公网点，又有在营子公司或中标记录？只有招聘线索的地方请单列。
+
+**您会得到**：全国办公分布图和多种记录相互印证的省市清单。能区分已有办公地址的城市与尚需核实的新地点。  
+**交付文件**：[HTML 交互看板](examples/building_footprint_huawei/全国异地办公与跨省扩张看板_华为技术有限公司.html) · [Word 专报](examples/building_footprint_huawei/全国异地办公与跨省扩张专报_华为技术有限公司.docx) · [JSON 数据](examples/building_footprint_huawei/data.json) ｜ [全国异地扩张足迹 · 示例说明](examples/building_footprint_huawei/README.md)
+
+### 只知道集团注册地址，实际该去哪里拜访？
+
+> 我拿到的是华为投资控股有限公司的注册地址。请分开查母公司和主要全资运营子公司的办公地点，看看同一栋楼还有哪些企业可以顺路拜访。
+
+**您会得到**：按主体区分的办公地址和同楼企业名录，可按楼栋安排走访，并在出发前向对方核实实际办公地点。  
+**交付文件**：[HTML 交互看板](examples/building_huawei_holding/办公网点与园区走访看板_华为投资控股有限公司.html) · [Word 专报](examples/building_huawei_holding/办公网点与园区布局专报_华为投资控股有限公司.docx) · [Excel 台账](examples/building_huawei_holding/客户走访与写字楼驻楼名录_华为投资控股有限公司.xlsx) · [JSON 数据](examples/building_huawei_holding/data.json) ｜ [企业办公网点穿透 · 示例说明](examples/building_huawei_holding/README.md)
+
+### 进园区做招商或拓客，哪些租户值得约访？
+
+> 帮我看深圳湾科技生态园-二区近三年迁入、迁出了多少企业。园内有哪些高新技术企业和专精特新企业？重点租户最近有采购活动吗？
+
+**您会得到**：园区设施、企业迁移变化和租户构成，以及可筛选的走访名单。累计入驻数与本次查到的驻楼企业分开呈现。  
+**交付文件**：[HTML 交互看板](examples/building_park_sz_bay/楼宇资产与园区走访看板_深圳湾科技生态园-二区.html) · [Word 专报](examples/building_park_sz_bay/单楼宇深度体检与走访专报_深圳湾科技生态园-二区.docx) · [Excel 台账](examples/building_park_sz_bay/楼宇资产与园区走访台账_深圳湾科技生态园-二区.xlsx) · [JSON 数据](examples/building_park_sz_bay/data.json) ｜ [单楼宇 / 产业园体检 · 示例说明](examples/building_park_sz_bay/README.md)
+
+### 两个备选园区，哪一个更值得先去看？
+
+> 我们想把办公室设在科技客户附近。对比西安软件园和深圳湾科技生态园-二区的参考租金、物业费、实际办公企业和近三年净迁入情况。
+
+**您会得到**：两地成本、科创企业集中程度与租户流动的并排对照，便于选出实地考察对象，再向物业确认空置面积和报价。  
+**交付文件**：[HTML 交互看板](examples/building_compare_xian_sz/楼宇资产与园区走访看板_西安软件园_vs_深圳湾科技生态园-二区.html) · [Word 专报](examples/building_compare_xian_sz/多楼宇横向对标与选址专报_西安软件园_vs_深圳湾科技生态园-二区.docx) · [JSON 数据](examples/building_compare_xian_sz/data.json) ｜ [多楼宇横向选址对比 · 示例说明](examples/building_compare_xian_sz/README.md)
+
+### 刚进入一座城市，不知道该从哪些园区开始？
+
+> 我们准备在西安走访产业园。按区县找出企业集中的园区，再挑几个重点园区，看看里面有哪些科技企业。
+
+**您会得到**：按区县整理的候选园区、重点园区的企业构成和驻楼名录，可据此排出第一批走访地点。  
+**交付文件**：[HTML 交互看板](examples/building_region_xian_parks/楼宇资产与园区走访看板_陕西省,西安市·产业园筛选.html) · [Word 专报](examples/building_region_xian_parks/区域载体筛选与园区评估专报_陕西省,西安市·产业园筛选.docx) · [Excel 台账](examples/building_region_xian_parks/楼宇资产与园区走访台账_陕西省,西安市·产业园筛选.xlsx) · [JSON 数据](examples/building_region_xian_parks/data.json) ｜ [区域载体筛选 · 示例说明](examples/building_region_xian_parks/README.md)
 
 ## 🔬 示例解读｜同样名企扎堆的科创园区，企业都在净流入吗？
 
@@ -77,26 +108,6 @@
 | 查看空间地图、交互图表与实时筛选 | 选址评审汇报、招商方案与归档 | 驻楼名录筛选、拜访进度跟踪与核对 | 二次分析与对接客户系统 |
 
 含交互看板的场景支持在浏览器中直接打印或导出 PDF。
-
-### 📂 适用场景与交付组合
-
-| 适用场景 | 交付组合 | 推荐关注 |
-| --- | --- | --- |
-| 全国异地扩张足迹 | HTML 交互看板 + Word 专报 + JSON 数据 | 跨省活跃版图、网点×子公司×中标三轨共振与招聘先导点 |
-| 企业办公网点穿透 | HTML 交互看板 + Word 专报 + Excel 台账 + JSON 数据 | 母体与全资子公司双层网点、实驻与挂靠区分及同楼宇走访名录 |
-| 单楼宇 / 产业园体检 | HTML 交互看板 + Word 专报 + Excel 台账 + JSON 数据 | 硬件参数、高企与专精特新密度、近三年迁入迁出与租户风控 |
-| 多楼宇横向选址对比 | HTML 交互看板 + Word 专报 + JSON 数据 | 多园区租金物业、科创密度、实驻占比与企业净流向对照 |
-| 区域载体筛选 | HTML 交互看板 + Word 专报 + Excel 台账 + JSON 数据 | 区域载体分级筛选、区县集聚格局、标杆园区体检与驻楼客源 |
-
-**快速查看示例交付物**（更多说明见 [示例总览](examples/README.md)）：
-
-| 示例场景 | 快速查看 |
-| --- | --- |
-| 西安软件园 vs 深圳湾科技生态园-二区 · 多楼宇/园区横向对标与选址模式 | [HTML](examples/building_compare_xian_sz/楼宇资产与园区走访看板_西安软件园_vs_深圳湾科技生态园-二区.html) · [Word](examples/building_compare_xian_sz/多楼宇横向对标与选址专报_西安软件园_vs_深圳湾科技生态园-二区.docx) · [JSON](examples/building_compare_xian_sz/data.json) · [说明](examples/building_compare_xian_sz/README.md) |
-| 华为技术有限公司 · 全国异地办公与跨省扩张足迹分析 | [HTML](examples/building_footprint_huawei/全国异地办公与跨省扩张看板_华为技术有限公司.html) · [Word](examples/building_footprint_huawei/全国异地办公与跨省扩张专报_华为技术有限公司.docx) · [JSON](examples/building_footprint_huawei/data.json) · [说明](examples/building_footprint_huawei/README.md) |
-| 华为投资控股有限公司 楼宇大数据报告 | [HTML](examples/building_huawei_holding/办公网点与园区走访看板_华为投资控股有限公司.html) · [Word](examples/building_huawei_holding/办公网点与园区布局专报_华为投资控股有限公司.docx) · [Excel](examples/building_huawei_holding/客户走访与写字楼驻楼名录_华为投资控股有限公司.xlsx) · [JSON](examples/building_huawei_holding/data.json) · [说明](examples/building_huawei_holding/README.md) |
-| 深圳湾科技生态园-二区 · 单楼宇/园区深度体检与走访模式 | [HTML](examples/building_park_sz_bay/楼宇资产与园区走访看板_深圳湾科技生态园-二区.html) · [Word](examples/building_park_sz_bay/单楼宇深度体检与走访专报_深圳湾科技生态园-二区.docx) · [Excel](examples/building_park_sz_bay/楼宇资产与园区走访台账_深圳湾科技生态园-二区.xlsx) · [JSON](examples/building_park_sz_bay/data.json) · [说明](examples/building_park_sz_bay/README.md) |
-| 陕西省,西安市·产业园筛选 · 区域/商圈载体筛选与扫描模式 | [HTML](examples/building_region_xian_parks/楼宇资产与园区走访看板_陕西省,西安市·产业园筛选.html) · [Word](examples/building_region_xian_parks/区域载体筛选与园区评估专报_陕西省,西安市·产业园筛选.docx) · [Excel](examples/building_region_xian_parks/楼宇资产与园区走访台账_陕西省,西安市·产业园筛选.xlsx) · [JSON](examples/building_region_xian_parks/data.json) · [说明](examples/building_region_xian_parks/README.md) |
 
 ## 💡 使用数据时，请留意
 
